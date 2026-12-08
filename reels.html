@@ -62,10 +62,16 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
   <div class="field full"><label>HOOFDTEXT</label><input id="packTitle" maxlength="42" value="OP WEG NAAR 50K" placeholder="Bijvoorbeeld: WEER EEN STAP DICHTERBIJ"></div>
   <div class="field full"><label>ONDERTEXT</label><input id="packSub" maxlength="70" value="D.MOTION · MIJN REIS NAAR DE UHUT" placeholder="Een korte persoonlijke boodschap"></div>
  </div>
+ <div class="grid" style="margin-top:12px">
+  <div class="field"><label>BEWEGINGSSTIJL</label><select id="motionMode"><option value="minimal">Minimalistisch · rustig en cinematografisch</option><option value="dynamic">Dynamisch · krachtig en energiek</option></select></div>
+  <div class="field"><label>DUUR</label><select id="motionDuration"><option value="3">3 seconden</option><option value="4" selected>4 seconden</option><option value="5">5 seconden</option></select></div>
+ </div>
  <div class="preview"><canvas id="packCanvas" width="540" height="960"></canvas></div>
  <div class="actions"><button class="btn" id="packPreview">BEKIJK ELEMENT</button><button class="btn primary" id="packDownload">↓ DOWNLOAD TRANSPARANTE PNG</button></div>
- <div class="hint">De export is een transparante afbeelding van 1080 × 1920 pixels. Dit is een grafisch element, geen kant-en-klare bewegende video. Gebruik de animatie- en overgangsfuncties in Edits om het element te laten bewegen.</div>
- <div class="status" id="packStatus">Pas de tekst en stijl aan en bekijk je merkelement.</div>
+ <div class="preview"><canvas id="motionCanvas" width="540" height="960"></canvas></div>
+ <div class="actions"><button class="btn" id="motionPlay">▶ BEKIJK ANIMATIE</button><button class="btn primary" id="motionExport">↓ EXPORTEER INTRO ALS MP4/VIDEO</button></div>
+ <div class="hint">De PNG is transparant en geschikt als stilstaand element. De bewegende intro wordt als gewone video met zwarte achtergrond geëxporteerd, zodat je hem direct vóór je eigen beelden in Instagram Edits kunt zetten. De gekozen stijl bepaalt het tempo en de beweging.</div>
+ <div class="status" id="packStatus">Pas de tekst, stijl en beweging aan. Bekijk daarna de animatie of exporteer de intro als video.</div>
 </section>
 </main>
 <script>
@@ -166,9 +172,24 @@ function drawPack(canvas){let c=canvas.getContext('2d'),W=canvas.width,H=canvas.
   c.textAlign='center';c.strokeStyle=orange;c.lineWidth=4;c.beginPath();let pts=[[180,280],[210,245],[250,270],[285,320],[330,300],[360,250],[390,275],[400,330],[370,375],[330,410],[300,390],[270,435],[230,420],[210,375],[175,345],[180,280]];pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.fillStyle=white;c.font='900 34px Arial';c.letterSpacing='2px';c.fillText(title.toUpperCase(),center,535);c.fillStyle=orange;c.font='900 25px Arial';c.letterSpacing='3px';c.fillText('D.MOTION',center,610);c.fillStyle=muted;c.font='bold 13px Arial';c.letterSpacing='2px';c.fillText(sub.toUpperCase(),center,650);
  }
  c.restore()}
-function refreshPack(){drawPack($('packCanvas'))}
+function refreshPack(){drawPack($('packCanvas'));drawMotionFrame(0)}
+let motionRAF=null,motionStart=0;
+function drawMotionFrame(t,canvas=$('motionCanvas')){
+ let c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=W/540,dur=Number($('motionDuration').value),p=Math.max(0,Math.min(1,t/dur)),mode=$('motionMode').value;
+ c.clearRect(0,0,W,H);c.save();c.scale(scale,scale);c.fillStyle='#050505';c.fillRect(0,0,540,960);
+ const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),lineP=ease(mode==='minimal'?p/.42:p/.22),titleP=ease(mode==='minimal'?(p-.25)/.42:(p-.12)/.28),subP=ease((p-(mode==='minimal'?.58:.34))/(mode==='minimal'?.25:.2));
+ c.fillStyle=O;c.font='900 11px Arial';c.letterSpacing='3px';c.fillText('D.MOTION  /  RUNNING DATA',42,75);
+ c.strokeStyle=O;c.lineWidth=mode==='minimal'?3:4;c.beginPath();c.moveTo(42,115);c.lineTo(42+456*lineP,115);c.stroke();
+ let title=$('packTitle').value.trim()||'OP WEG NAAR 50K',sub=$('packSub').value.trim()||'D.MOTION · MIJN REIS NAAR DE UHUT';
+ c.save();c.globalAlpha=titleP;c.fillStyle=mode==='minimal'?'#f4f2ee':O;c.font='900 39px Arial';c.letterSpacing='-1px';let words=title.toUpperCase().split(' '),lines=[],line='';words.forEach(w=>{let test=line?line+' '+w:w;if(c.measureText(test).width>450&&line){lines.push(line);line=w}else line=test});if(line)lines.push(line);let y=430-(lines.length-1)*26+(mode==='dynamic'?(1-titleP)*70:0);lines.forEach((v,i)=>c.fillText(v,42,y+i*54));c.restore();
+ c.save();c.globalAlpha=subP;c.fillStyle='#aaa';c.font='bold 13px Arial';c.letterSpacing='2px';c.fillText(sub.toUpperCase(),42,430+lines.length*34);c.restore();
+ if(mode==='dynamic'&&p>.48){c.globalAlpha=Math.min(1,(p-.48)/.18);c.fillStyle=O;c.fillRect(42,150,Math.max(0,456*ease((p-.48)/.28)),3)}
+ c.restore();
+}
+function playMotion(){if(motionRAF)cancelAnimationFrame(motionRAF);motionStart=performance.now();let duration=Number($('motionDuration').value)*1000;function frame(now){let elapsed=now-motionStart;drawMotionFrame(Math.min(duration,elapsed)/1000);if(elapsed<duration)motionRAF=requestAnimationFrame(frame);else motionRAF=null}motionRAF=requestAnimationFrame(frame)}
+function exportMotion(){let canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;canvas.style.cssText='position:fixed;left:-1200px;top:0;width:1080px;height:1920px';document.body.appendChild(canvas);if(!canvas.captureStream||!window.MediaRecorder){$('packStatus').textContent='Video-export wordt niet ondersteund in deze browser. Gebruik de PNG-export.';canvas.remove();return}let stream=canvas.captureStream(30),mime=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){$('packStatus').textContent='Deze browser biedt geen geschikt videoformaat aan.';stream.getTracks().forEach(t=>t.stop());canvas.remove();return}let chunks=[],rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000})}catch(e){$('packStatus').textContent='Video-opname kon niet starten.';stream.getTracks().forEach(t=>t.stop());canvas.remove();return}rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='D-Motion-intro.'+(mime.includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);$('packStatus').textContent='Intro geëxporteerd. Voeg de video vóór je eigen beelden toe in Instagram Edits.';stream.getTracks().forEach(t=>t.stop());canvas.remove()};rec.start();let start=performance.now(),duration=Number($('motionDuration').value)*1000;function frame(now){let elapsed=now-start;drawMotionFrame(Math.min(duration,elapsed)/1000,canvas);if(elapsed<duration)requestAnimationFrame(frame);else rec.stop()}requestAnimationFrame(frame);$('packStatus').textContent='Intro wordt als video opgenomen…'}
 function downloadPack(){let c=document.createElement('canvas');c.width=1080;c.height=1920;drawPack(c);c.toBlob(blob=>{if(!blob){$('packStatus').textContent='Exporteren is niet gelukt.';return}let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='D-Motion-'+$('packType').value+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$('packStatus').textContent='Transparante PNG van 1080 × 1920 opgeslagen. Klaar voor Instagram Edits.'},'image/png')}
-$('packType').onchange=refreshPack;$('packStyle').onchange=refreshPack;$('packTitle').oninput=refreshPack;$('packSub').oninput=refreshPack;$('packPreview').onclick=()=>{$('packStatus').textContent='Voorbeeld bijgewerkt.';refreshPack()};$('packDownload').onclick=downloadPack;refreshPack();
+$('packType').onchange=refreshPack;$('packStyle').onchange=refreshPack;$('packTitle').oninput=refreshPack;$('packSub').oninput=refreshPack;$('motionMode').onchange=refreshPack;$('motionDuration').onchange=refreshPack;$('packPreview').onclick=()=>{$('packStatus').textContent='Voorbeeld bijgewerkt.';refreshPack()};$('packDownload').onclick=downloadPack;$('motionPlay').onclick=playMotion;$('motionExport').onclick=exportMotion;refreshPack();
 $('kind').onchange=()=>{if(runs.length){buildGroups();if($('kind').value==='days')$('to').value=$('from').value;updateTrainingPicker();draw(0)}};$('from').onchange=()=>{if(runs.length){if($('kind').value==='days')$('to').value=$('from').value;updateTrainingPicker();draw(0)}};$('to').onchange=()=>{if(runs.length){updateTrainingPicker();draw(0)}};$('introText').oninput=()=>draw(0);$('personalText').oninput=()=>draw(0);$('duration').onchange=()=>draw(0);$('preview').onclick=preview;$('export').onclick=exportVideo;$('overlayExport').onclick=exportOverlay;['visualStyle','animationStyle','showChart','showTotal','showPersonal','showOutro'].forEach(id=>$(id).addEventListener('change',()=>draw(0)));draw(0);
 })();
 </script></body></html>
