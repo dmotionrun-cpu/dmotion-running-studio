@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><title>D.Motion — Hardloop Reels Studio</title>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><title>D.Motion — Reels Studio Creator Edition</title>
 <style>
 :root{--o:#ff7900;--bg:#090909;--p:#141414;--line:#303030;--w:#f4f2ee;--m:#999792}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--w);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}
@@ -54,7 +54,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
  <div class="hint">De MP4 bevat de bewegende grafiek en animaties. De transparante overlay wordt als PNG opgeslagen, zodat je die boven je eigen beelden kunt plaatsen in Instagram Edits. Een PNG is een stilstaand beeld.</div>
 </section>
 <section class="panel" id="motionPackPanel">
- <div class="ey">06 / D.MOTION MOTION PACK</div><h2>D.Motion Motion Pack</h2>
+ <div class="ey">06 / D.MOTION MOTION PACK</div><h2>D.Motion Motion Pack · Creator Edition</h2>
  <p class="muted">Maak intro’s, outro’s en hoofdstuktitels in één herkenbare stijl. Kies een sjabloon, combineer bewegingsstijlen met extra animatie-effecten en bewaar je favoriete combinaties in je Motion-bibliotheek.</p>
  <div class="grid" style="margin-top:15px">
   <div class="field full"><label>KANT-EN-KLARE D.MOTION-SJABLONEN</label><select id="motionTemplate">
@@ -68,7 +68,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
    <option value="rest">RUSTDAG. HERSTEL IS TRAINING.</option>
    <option value="build">DE VOORBEREIDING</option>
    <option value="consistent">BLIJF CONSISTENT</option>
-   <option value="follow">VOLG MIJN REIS</option>
+   <option value="follow">VOLG MIJN REIS</option><option value="focus">FOCUS OP HET DOEL</option><option value="longrun">LANGE DUURLOOP</option><option value="progress">ELKE WEEK STERKER</option><option value="discipline">DISCIPLINE BOVEN MOTIVATIE</option><option value="finish">IEDERE KILOMETER TELT</option>
   </select></div>
   <div class="field full"><button class="btn" id="applyTemplate" type="button">GEBRUIK DIT SJABLOON</button></div>
   <div class="field"><label>ELEMENT</label><select id="packType"><option value="intro">Cinematische intro</option><option value="outro">D.Motion-outro</option><option value="chapter">Hoofdstuktitel / tussenbeeld</option><option value="stat">Sportieve statistiek-overlay</option></select></div>
@@ -79,7 +79,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
  </div>
  <div class="grid" style="margin-top:12px">
   <div class="field"><label>BEWEGINGSSTIJL</label><select id="motionMode"><option value="minimal">Minimalistisch · rustig en cinematografisch</option><option value="dynamic">Dynamisch · krachtig en energiek</option></select></div>
-  <div class="field"><label>EXTRA ANIMATIE</label><select id="motionEffect"><option value="line">Oranje lijnopbouw</option><option value="sweep">Lichtveeg</option><option value="zoom">Zachte zoom</option><option value="pulse">Dubbele pulse</option><option value="none">Geen extra effect</option></select></div>
+  <div class="field"><label>EXTRA ANIMATIE</label><select id="motionEffect"><option value="line">Oranje lijnopbouw</option><option value="sweep">Lichtveeg</option><option value="zoom">Zachte zoom</option><option value="pulse">Dubbele pulse</option><option value="slide">Vloeiende zijwaartse beweging</option><option value="reveal">Lijn onthult titel</option><option value="orbit">Oranje bewegingsboog</option><option value="none">Geen extra effect</option></select></div>
   <div class="field"><label>DUUR</label><select id="motionDuration"><option value="1.5">1,5 seconde</option><option value="2">2 seconden</option><option value="2.5">2,5 seconden</option><option value="3" selected>3 seconden</option><option value="4">4 seconden</option><option value="5">5 seconden</option><option value="6">6 seconden</option><option value="8">8 seconden</option><option value="10">10 seconden</option></select></div>
  </div>
  <div class="preview"><canvas id="packCanvas" width="540" height="960"></canvas></div>
@@ -96,7 +96,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
   <div class="actions"><button class="btn primary" id="savePreset">＋ BEWAAR ONTWERP</button><button class="btn" id="loadPreset">OPEN ONTWERP</button><button class="btn" id="deletePreset">VERWIJDER</button></div>
   <div class="status" id="libraryStatus">Je opgeslagen ontwerpen zijn alleen beschikbaar in deze browser op dit apparaat.</div>
  </div>
- <div class="hint">De PNG is transparant en geschikt als stilstaand element. Bewegende intro’s, outro’s en tussenbeelden worden als video geëxporteerd. Teksten blijven centraal in de veilige zone.</div>
+ <div class="hint">De PNG is transparant en geschikt als stilstaand element. Bewegende intro’s, outro’s en tussenbeelden worden als video geëxporteerd. Teksten blijven centraal in de veilige zone. Controleer na export altijd even de leesbaarheid in Instagram Edits, vooral wanneer je eigen beeldmateriaal erg druk is.</div>
  <div class="status" id="packStatus">Pas de tekst, stijl en beweging aan. Bekijk daarna de animatie of exporteer de intro als video.</div>
 </section>
 </main>
@@ -226,6 +226,9 @@ function drawMotionFrame(t,canvas=$('motionCanvas')){
  else if(effect==='sweep'){let sx=-120+780*((p*1.35)%1);c.save();c.globalAlpha=.26*(1-p*.45);let g=c.createLinearGradient(sx-65,0,sx+65,0);g.addColorStop(0,'rgba(255,121,0,0)');g.addColorStop(.5,'rgba(255,255,255,.65)');g.addColorStop(1,'rgba(255,121,0,0)');c.fillStyle=g;c.fillRect(sx-65,300,130,390);c.restore()}
  else if(effect==='zoom'){let z=1+.035*(1-ease(p));c.save();c.translate(center,500);c.scale(z,z);c.strokeStyle='rgba(255,121,0,.7)';c.lineWidth=1.5;c.strokeRect(-205,-155,410,310);c.restore()}
  else if(effect==='pulse'){let pulse=(Math.sin(p*Math.PI*4)+1)/2;c.save();c.globalAlpha=.18+.35*pulse;c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.arc(center,500,145+22*pulse,0,Math.PI*2);c.stroke();c.restore()}
+ else if(effect==='slide'){c.save();let x=-150+840*ease(p);c.globalAlpha=.32*(1-p*.45);let g=c.createLinearGradient(x-80,0,x+80,0);g.addColorStop(0,'rgba(255,121,0,0)');g.addColorStop(.5,'rgba(255,121,0,.8)');g.addColorStop(1,'rgba(255,121,0,0)');c.fillStyle=g;c.fillRect(x-80,250,160,470);c.restore()}
+ else if(effect==='reveal'){c.save();c.globalAlpha=.9;c.strokeStyle=O;c.lineWidth=2;let w=390*ease(p);c.beginPath();c.moveTo(center-w/2,610);c.lineTo(center+w/2,610);c.stroke();c.restore()}
+ else if(effect==='orbit'){c.save();c.globalAlpha=.55*(1-p*.25);c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.arc(center,500,205,-Math.PI*.85,-Math.PI*.85+Math.PI*1.65*ease(p));c.stroke();c.restore()}
  if(mode==='dynamic'&&p>.48){c.globalAlpha=Math.min(1,(p-.48)/.18);c.fillStyle=O;c.fillRect(145,395,Math.max(0,250*ease((p-.48)/.28)),3)}
  c.restore();
 }
