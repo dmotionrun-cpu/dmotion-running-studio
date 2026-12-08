@@ -68,41 +68,51 @@ else{let p=ease((t-chartEnd)/outro);c.globalAlpha=p;
 function render(t){draw(t)}
 function preview(){cancelAnimationFrame(raf);let start=performance.now(),ms=Number($('duration').value)*1000;$('renderStatus').textContent='Video wordt afgespeeld…';function f(now){let e=now-start;draw(Math.min(ms,e)/1000);if(e<ms)raf=requestAnimationFrame(f);else $('renderStatus').textContent='Video bekijken afgerond.'}raf=requestAnimationFrame(f)}
 function exportVideo(){
+ // Maak een echte 1080x1920 canvas en houd deze in het document tijdens de opname.
  let canvas=document.createElement('canvas');
  canvas.width=1080;canvas.height=1920;
- canvas.style.width='1080px';canvas.style.height='1920px';
- // Teken eerst een volledig frame; Safari bepaalt soms de videoafmetingen bij het eerste frame.
+ canvas.setAttribute('width','1080');canvas.setAttribute('height','1920');
+ canvas.style.cssText='position:fixed;left:-1200px;top:0;width:1080px;height:1920px;opacity:0.01;pointer-events:none;z-index:-1';
+ document.body.appendChild(canvas);
  draw(0,canvas);
- if(canvas.width!==1080||canvas.height!==1920){$('renderStatus').textContent='De video kan niet op het juiste formaat worden klaargezet.';return}
- if(!canvas.captureStream||!window.MediaRecorder){$('renderStatus').textContent='Video opslaan wordt niet ondersteund in deze browser.';return}
+ if(canvas.width!==1080||canvas.height!==1920){canvas.remove();$('renderStatus').textContent='De video kan niet op 1080 × 1920 worden klaargezet.';return}
+ if(!canvas.captureStream||!window.MediaRecorder){canvas.remove();$('renderStatus').textContent='Deze browser ondersteunt deze video-opname niet.';return}
+ let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
+ if(!track){canvas.remove();$('renderStatus').textContent='De video-opname kon niet worden gestart.';return}
+ if(track.requestFrame)track.requestFrame();
+ let settings=track.getSettings?track.getSettings():{};
+ // Toon eerst de afmetingen die Safari daadwerkelijk aan de videostream levert.
+ if(settings.width&&settings.height&&(settings.width!==1080||settings.height!==1920)){
+   stream.getTracks().forEach(t=>t.stop());canvas.remove();
+   $('renderStatus').textContent='Safari levert momenteel '+settings.width+' × '+settings.height+' aan. De opname is gestopt om geen lage kwaliteit op te slaan.';
+   return;
+ }
  let types=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'];
  let mime=types.find(x=>MediaRecorder.isTypeSupported(x));
- if(!mime){$('renderStatus').textContent='Je iPhone ondersteunt dit videoformaat niet.';return}
- let stream=canvas.captureStream(30),track=stream.getVideoTracks()[0];
- if(track&&track.requestFrame)track.requestFrame();
+ if(!mime){stream.getTracks().forEach(t=>t.stop());canvas.remove();$('renderStatus').textContent='Je browser ondersteunt geen geschikt videoformaat.';return}
  let rec;
- try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:16000000})}
- catch(e){$('renderStatus').textContent='De video-opname kon niet starten. Probeer het opnieuw.';return}
+ try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000})}
+ catch(e){stream.getTracks().forEach(t=>t.stop());canvas.remove();$('renderStatus').textContent='De video-opname kon niet starten. Probeer het opnieuw.';return}
  let chunks=[];
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onerror=()=>{$('renderStatus').textContent='Er ging iets mis bij het maken van de video.'};
+ rec.onerror=()=>{$('renderStatus').textContent='Er ging iets mis tijdens het maken van de video.'};
  rec.onstop=()=>{
    let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='D-Motion-hardloopvideo.'+(mime.includes('mp4')?'mp4':'webm');
+   a.href=url;a.download='D-Motion-video-1080x1920.'+(mime.includes('mp4')?'mp4':'webm');
    document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),10000);
-   $('renderStatus').textContent='Video gemaakt. Ingestelde afmetingen: 1080 × 1920. Controleer na opslaan de video-info op je iPhone.';
-   stream.getTracks().forEach(t=>t.stop());
+   setTimeout(()=>URL.revokeObjectURL(url),15000);
+   $('renderStatus').textContent='Opname afgerond. De canvas-stream was 1080 × 1920. Controleer de opgeslagen videogegevens op je iPhone.';
+   stream.getTracks().forEach(t=>t.stop());canvas.remove();
  };
  rec.start(250);
  let start=performance.now(),ms=Number($('duration').value)*1000;
- $('renderStatus').textContent='Video wordt gemaakt op 1080 × 1920. Houd deze pagina open.';
- function f(now){
-   let e=now-start;draw(Math.min(ms,e)/1000,canvas);
-   if(track&&track.requestFrame)track.requestFrame();
-   if(e<ms)requestAnimationFrame(f);else setTimeout(()=>rec.stop(),500);
+ $('renderStatus').textContent='Video wordt op 1080 × 1920 opgebouwd. Houd deze pagina open.';
+ function frame(now){
+   let elapsed=now-start;draw(Math.min(ms,elapsed)/1000,canvas);
+   if(track.requestFrame)track.requestFrame();
+   if(elapsed<ms)requestAnimationFrame(frame);else setTimeout(()=>rec.stop(),700);
  }
- requestAnimationFrame(f);
+ requestAnimationFrame(frame);
 }
 $('choose').onclick=()=>$('csvFile').click();$('csvFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{load(await f.text(),f.name)}catch(err){$('status').textContent='Fout: '+err.message;$('status').style.color='#ff9b78'}};
 $('kind').onchange=()=>{if(runs.length){buildGroups();draw(0)}};$('from').onchange=$('to').onchange=()=>{if(runs.length)draw(0)};$('introText').oninput=()=>draw(0);$('duration').onchange=()=>draw(0);$('preview').onclick=preview;$('export').onclick=exportVideo;draw(0);
