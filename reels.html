@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><title>D.Motion — Reels Studio</title>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><title>D.Motion — Hardloop Reels Studio</title>
 <style>
 :root{--o:#ff7900;--bg:#090909;--p:#141414;--line:#303030;--w:#f4f2ee;--m:#999792}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--w);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}
@@ -8,30 +8,30 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
 @media(max-width:600px){.hero{display:block}.hero p{margin-top:14px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}}
 </style></head>
 <body>
-<header><div><div class="logo">D<span style="color:var(--o)">.</span>MOTION</div><div class="sub">RUNNING REELS STUDIO</div></div><div class="mark">ROAD TO UHUT 50K</div></header>
+<header><div><div class="logo">D<span style="color:var(--o)">.</span>MOTION</div><div class="sub">HARDLOOP REELS STUDIO</div></div><div class="mark">OP WEG NAAR UHUT 50 KM</div></header>
 <main>
 <div class="ey">01 / D.MOTION REELS STUDIO</div>
-<div class="hero"><h1>Maak je<br>data zichtbaar.</h1><p>Maak verticale running Reels op basis van je Strava-activiteiten. Je bestaande Running Studio blijft volledig apart.</p></div>
+<div class="hero"><h1>Laat je<br>kilometers zien.</h1><p>Maak verticale hardloopvideo’s op basis van je Strava-activiteiten. Je bestaande hardloopdashboard blijft apart.</p></div>
 <section class="panel">
- <div class="ey">02 / GEGEVENS</div><h2>Importeer Strava</h2><p class="muted">Upload <b>activities.csv</b> uit je Strava-export. De gegevens worden lokaal in deze browser verwerkt.</p>
- <input id="csvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" id="choose">KIES CSV-BESTAND</button>
+ <div class="ey">02 / GEGEVENS</div><h2>Importeer je Strava-gegevens</h2><p class="muted">Upload <b>activities.csv</b> uit je Strava-export. De gegevens worden lokaal in deze browser verwerkt.</p>
+ <input id="csvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" id="choose">KIES STRAVA-BESTAND</button>
  <div class="status" id="status">Nog geen bestand geïmporteerd.</div><div class="stats" id="stats"></div>
 </section>
 <section class="panel">
  <div class="ey">03 / REEL INSTELLEN</div><h2>Jouw verhaal</h2>
  <div class="grid" style="margin-top:15px">
-  <div class="field"><label>TYPE REEL</label><select id="kind"><option value="week">Weekly mileage</option><option value="month">Monthly progress</option><option value="runs">Trainingen per periode</option></select></div>
+  <div class="field"><label>TYPE REEL</label><select id="kind"><option value="week">Kilometers per week</option><option value="month">Kilometers per maand</option><option value="runs">Trainingen in een periode</option></select></div>
   <div class="field"><label>DUUR</label><select id="duration"><option value="15">15 seconden</option><option value="20">20 seconden</option></select></div>
   <div class="field"><label>VANAF DATUM</label><select id="from"></select></div>
   <div class="field"><label>TOT EN MET</label><select id="to"></select></div>
   <div class="field full"><label>JOUW EIGEN INTROTEKST</label><input id="introText" maxlength="48" value="WEER EEN STAP DICHTERBIJ" placeholder="Typ jouw openingszin"></div>
  </div>
- <div class="hint">De outro is vast ingebouwd in jouw herkenbare stijl: STRAVA, afstand, tempo, tijd en “VAN BEGINNER NAAR ULTRALOPER · D.MOTION · VOLG MIJN REIS”.</div>
+ <div class="hint">De outro is vast ingebouwd in jouw herkenbare stijl: HARDLOOPGEGEVENS, afstand, tempo, tijd en “VAN BEGINNER NAAR ULTRALOPER · D.MOTION · VOLG MIJN REIS”.</div>
 </section>
 <section class="panel">
- <div class="ey">04 / VOORVERTONING & EXPORT</div><h2>Jouw D.Motion Reel</h2>
+ <div class="ey">04 / BEKIJKEN EN OPSLAAN</div><h2>Jouw D.Motion-video</h2>
  <div class="preview"><canvas id="reel" width="540" height="960"></canvas></div>
- <div class="actions"><button class="btn primary" id="preview" disabled>▶ VOORVERTONING</button><button class="btn" id="export" disabled>↓ EXPORTEER VIDEO</button></div>
+ <div class="actions"><button class="btn primary" id="preview" disabled>▶ BEKIJK VIDEO</button><button class="btn" id="export" disabled>↓ SLA VIDEO OP</button></div>
  <div class="status" id="renderStatus">Importeer eerst je Strava-CSV.</div>
  <div class="hint">Formaat 9:16 · Zwarte achtergrond · Oranje #FF7900 · Witte typografie. Video-export is afhankelijk van browserondersteuning; we testen dit apart op iPhone.</div>
 </section>
@@ -52,13 +52,13 @@ function chart(){let gs=selected();return $('kind').value==='runs'?gs.map((r,i)=
 function chosenRuns(){let x=selected();return $('kind').value==='runs'?x:x.flatMap(g=>g.runs)}
 function timeFmt(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=Math.floor(s%60);return h?`${h}u ${m}m`:m?`${m}m ${ss}s`:`${ss}s`}
 function paceFmt(s){if(!s)return'--:--/km';let m=Math.floor(s/60),v=Math.round(s%60);if(v===60){m++;v=0}return m+':'+String(v).padStart(2,'0')+'/km'}
-function draw(t,canvas=$('reel')){let c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,dur=Number($('duration').value),intro=2.2,outro=4,chartEnd=dur-outro,data=chart(),rs=chosenRuns(),total=rs.reduce((s,r)=>s+r.km,0),seconds=rs.reduce((s,r)=>s+(r.moving||r.elapsed),0),pace=total?seconds/total:0,ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},txt=$('introText').value.trim()||'ROAD TO UHUT 50K';c.fillStyle='#050505';c.fillRect(0,0,W,H);c.save();c.scale(W/540,H/960);c.fillStyle=O;c.font='800 11px Arial';c.letterSpacing='3px';c.fillText('D.MOTION  /  RUNNING DATA',42,65);c.strokeStyle='#282828';c.beginPath();c.moveTo(42,86);c.lineTo(498,86);c.stroke();
-if(t<intro){let p=ease(t/intro);c.globalAlpha=p;c.fillStyle='#f4f2ee';c.font='900 38px Arial';c.letterSpacing='-1px';let words=txt.split(' '),lines=[],line='';words.forEach(w=>{let test=line?line+' '+w:w;if(c.measureText(test).width>450&&line){lines.push(line);line=w}else line=test});if(line)lines.push(line);let y=430-(lines.length-1)*25;lines.forEach((s,i)=>{c.fillStyle=i===lines.length-1?O:'#f4f2ee';c.fillText(s,42,y+i*50)});c.fillStyle='#999792';c.font='bold 12px Arial';c.letterSpacing='3px';c.fillText('ROAD TO UHUT 50K',42,870)}
-else if(t<chartEnd){let p=ease((t-intro)/(chartEnd-intro));c.fillStyle='#f4f2ee';c.font='900 29px Arial';c.letterSpacing='-1px';c.fillText($('kind').value==='month'?'MONTHLY PROGRESS':$('kind').value==='runs'?'TRAINING BREAKDOWN':'WEEKLY MILEAGE',42,145);c.fillStyle='#999792';c.font='14px Arial';c.letterSpacing='1px';c.fillText('JOUW OPBOUW IN KILOMETERS',42,175);let L=45,R=495,T=250,B=690,g=data.length?(R-L)/data.length:0,bw=Math.min(42,g*.56),max=Math.max(1,...data.map(d=>d.value))*1.18;c.strokeStyle='#282828';for(let i=0;i<4;i++){let y=B-i*(B-T)/3;c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke()}data.forEach((d,i)=>{let q=ease(p*1.45-i*.075),h=(B-T)*(d.value/max)*q,x=L+i*g+(g-bw)/2,y=B-h;c.fillStyle=O;c.fillRect(x,y,bw,h);if(q>.9){c.fillStyle='#f4f2ee';c.font='bold 14px Arial';c.textAlign='center';c.fillText(d.value.toFixed(1).replace('.',','),x+bw/2,y-12)}c.fillStyle='#999792';c.font='bold 12px Arial';c.textAlign='center';c.fillText(d.label,x+bw/2,B+24)});c.textAlign='left';c.fillStyle='#999792';c.font='11px Arial';c.letterSpacing='2px';c.fillText('TOTAAL',42,805);c.fillStyle=O;c.font='900 58px Arial';c.fillText(total.toFixed(1).replace('.',',')+' KM',42,870);c.fillStyle='#f4f2ee';c.font='bold 13px Arial';c.letterSpacing='3px';c.fillText('ROAD TO UHUT 50K',42,920)}
+function draw(t,canvas=$('reel')){let c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,dur=Number($('duration').value),intro=2.2,outro=4,chartEnd=dur-outro,data=chart(),rs=chosenRuns(),total=rs.reduce((s,r)=>s+r.km,0),seconds=rs.reduce((s,r)=>s+(r.moving||r.elapsed),0),pace=total?seconds/total:0,ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},txt=$('introText').value.trim()||'OP WEG NAAR UHUT 50 KM';c.fillStyle='#050505';c.fillRect(0,0,W,H);c.save();c.scale(W/540,H/960);c.fillStyle=O;c.font='800 11px Arial';c.letterSpacing='3px';c.fillText('D.MOTION  /  RUNNING DATA',42,65);c.strokeStyle='#282828';c.beginPath();c.moveTo(42,86);c.lineTo(498,86);c.stroke();
+if(t<intro){let p=ease(t/intro);c.globalAlpha=p;c.fillStyle='#f4f2ee';c.font='900 38px Arial';c.letterSpacing='-1px';let words=txt.split(' '),lines=[],line='';words.forEach(w=>{let test=line?line+' '+w:w;if(c.measureText(test).width>450&&line){lines.push(line);line=w}else line=test});if(line)lines.push(line);let y=430-(lines.length-1)*25;lines.forEach((s,i)=>{c.fillStyle=i===lines.length-1?O:'#f4f2ee';c.fillText(s,42,y+i*50)});c.fillStyle='#999792';c.font='bold 12px Arial';c.letterSpacing='3px';c.fillText('OP WEG NAAR UHUT 50 KM',42,870)}
+else if(t<chartEnd){let p=ease((t-intro)/(chartEnd-intro));c.fillStyle='#f4f2ee';c.font='900 29px Arial';c.letterSpacing='-1px';c.fillText($('kind').value==='month'?'KILOMETERS PER MAAND':$('kind').value==='runs'?'OVERZICHT TRAININGEN':'KILOMETERS PER WEEK',42,145);c.fillStyle='#999792';c.font='14px Arial';c.letterSpacing='1px';c.fillText('JOUW KILOMETEROPBOUW',42,175);let L=45,R=495,T=250,B=690,g=data.length?(R-L)/data.length:0,bw=Math.min(42,g*.56),max=Math.max(1,...data.map(d=>d.value))*1.18;c.strokeStyle='#282828';for(let i=0;i<4;i++){let y=B-i*(B-T)/3;c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke()}data.forEach((d,i)=>{let q=ease(p*1.45-i*.075),h=(B-T)*(d.value/max)*q,x=L+i*g+(g-bw)/2,y=B-h;c.fillStyle=O;c.fillRect(x,y,bw,h);if(q>.9){c.fillStyle='#f4f2ee';c.font='bold 14px Arial';c.textAlign='center';c.fillText(d.value.toFixed(1).replace('.',','),x+bw/2,y-12)}c.fillStyle='#999792';c.font='bold 12px Arial';c.textAlign='center';c.fillText(d.label,x+bw/2,B+24)});c.textAlign='left';c.fillStyle='#999792';c.font='11px Arial';c.letterSpacing='2px';c.fillText('TOTAAL',42,805);c.fillStyle=O;c.font='900 58px Arial';c.fillText(total.toFixed(1).replace('.',',')+' KM',42,870);c.fillStyle='#f4f2ee';c.font='bold 13px Arial';c.letterSpacing='3px';c.fillText('OP WEG NAAR UHUT 50 KM',42,920)}
 else{let p=ease((t-chartEnd)/outro);c.globalAlpha=p;
  // Motif geïnspireerd op de aangeleverde D.Motion-outro: oranje routecontour, Strava-label, drie metrics en vaste merkboodschap.
  c.strokeStyle=O;c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();let pts=[[92,180],[122,150],[175,180],[220,220],[265,205],[305,150],[350,165],[380,225],[372,300],[330,345],[290,390],[250,375],[220,430],[170,410],[145,350],[110,310],[125,270],[92,235],[92,180]];pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
- c.fillStyle='#f4f2ee';c.font='900 28px Arial';c.textAlign='center';c.letterSpacing='2px';c.fillText('STRAVA',270,510);
+ c.fillStyle='#f4f2ee';c.font='900 28px Arial';c.textAlign='center';c.letterSpacing='2px';c.fillText('HARDLOOPGEGEVENS',270,510);
  c.fillStyle='#888';c.font='bold 13px Arial';c.letterSpacing='0px';c.fillText('AFSTAND',105,565);c.fillText('TEMPO',270,565);c.fillText('TIJD',435,565);
  c.fillStyle='#f4f2ee';c.font='bold 20px Arial';c.fillText(total.toFixed(2).replace('.',',')+' km',105,600);c.fillText(paceFmt(pace),270,600);c.fillText(timeFmt(seconds),435,600);
  c.fillStyle='#f4f2ee';c.font='900 30px Arial';c.fillText('VAN BEGINNER',270,730);c.fillText('NAAR',270,770);c.fillStyle=O;c.fillText('ULTRALOPER',270,812);
@@ -66,8 +66,44 @@ else{let p=ease((t-chartEnd)/outro);c.globalAlpha=p;
  c.fillStyle='#f4f2ee';c.font='900 23px Arial';c.fillText('D.MOTION',270,875);c.fillStyle=O;c.font='bold 15px Arial';c.fillText('VOLG MIJN REIS',270,905);
  }c.restore()}
 function render(t){draw(t)}
-function preview(){cancelAnimationFrame(raf);let start=performance.now(),ms=Number($('duration').value)*1000;$('renderStatus').textContent='Voorvertoning speelt af…';function f(now){let e=now-start;draw(Math.min(ms,e)/1000);if(e<ms)raf=requestAnimationFrame(f);else $('renderStatus').textContent='Voorvertoning klaar.'}raf=requestAnimationFrame(f)}
-function exportVideo(){let canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;if(!canvas.captureStream||!window.MediaRecorder){$('renderStatus').textContent='Video-export niet ondersteund in deze browser. Test eventueel op desktop.';return}let types=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'],mime=types.find(x=>MediaRecorder.isTypeSupported(x));if(!mime){$('renderStatus').textContent='Geen ondersteund videoformaat gevonden.';return}let rec=new MediaRecorder(canvas.captureStream(30),{mimeType:mime,videoBitsPerSecond:12000000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='D-Motion-Reel.'+(mime.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);$('renderStatus').textContent='Video klaar als '+(mime.includes('mp4')?'MP4':'WebM')+'.'};rec.start();let start=performance.now(),ms=Number($('duration').value)*1000;$('renderStatus').textContent='Video wordt opgenomen. Houd de pagina open.';function f(now){let e=now-start;draw(Math.min(ms,e)/1000,canvas);if(e<ms)requestAnimationFrame(f);else setTimeout(()=>rec.stop(),300)}requestAnimationFrame(f)}
+function preview(){cancelAnimationFrame(raf);let start=performance.now(),ms=Number($('duration').value)*1000;$('renderStatus').textContent='Video wordt afgespeeld…';function f(now){let e=now-start;draw(Math.min(ms,e)/1000);if(e<ms)raf=requestAnimationFrame(f);else $('renderStatus').textContent='Video bekijken afgerond.'}raf=requestAnimationFrame(f)}
+function exportVideo(){
+ let canvas=document.createElement('canvas');
+ canvas.width=1080;canvas.height=1920;
+ canvas.style.width='1080px';canvas.style.height='1920px';
+ // Teken eerst een volledig frame; Safari bepaalt soms de videoafmetingen bij het eerste frame.
+ draw(0,canvas);
+ if(canvas.width!==1080||canvas.height!==1920){$('renderStatus').textContent='De video kan niet op het juiste formaat worden klaargezet.';return}
+ if(!canvas.captureStream||!window.MediaRecorder){$('renderStatus').textContent='Video opslaan wordt niet ondersteund in deze browser.';return}
+ let types=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'];
+ let mime=types.find(x=>MediaRecorder.isTypeSupported(x));
+ if(!mime){$('renderStatus').textContent='Je iPhone ondersteunt dit videoformaat niet.';return}
+ let stream=canvas.captureStream(30),track=stream.getVideoTracks()[0];
+ if(track&&track.requestFrame)track.requestFrame();
+ let rec;
+ try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:16000000})}
+ catch(e){$('renderStatus').textContent='De video-opname kon niet starten. Probeer het opnieuw.';return}
+ let chunks=[];
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onerror=()=>{$('renderStatus').textContent='Er ging iets mis bij het maken van de video.'};
+ rec.onstop=()=>{
+   let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='D-Motion-hardloopvideo.'+(mime.includes('mp4')?'mp4':'webm');
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),10000);
+   $('renderStatus').textContent='Video gemaakt. Ingestelde afmetingen: 1080 × 1920. Controleer na opslaan de video-info op je iPhone.';
+   stream.getTracks().forEach(t=>t.stop());
+ };
+ rec.start(250);
+ let start=performance.now(),ms=Number($('duration').value)*1000;
+ $('renderStatus').textContent='Video wordt gemaakt op 1080 × 1920. Houd deze pagina open.';
+ function f(now){
+   let e=now-start;draw(Math.min(ms,e)/1000,canvas);
+   if(track&&track.requestFrame)track.requestFrame();
+   if(e<ms)requestAnimationFrame(f);else setTimeout(()=>rec.stop(),500);
+ }
+ requestAnimationFrame(f);
+}
 $('choose').onclick=()=>$('csvFile').click();$('csvFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{load(await f.text(),f.name)}catch(err){$('status').textContent='Fout: '+err.message;$('status').style.color='#ff9b78'}};
 $('kind').onchange=()=>{if(runs.length){buildGroups();draw(0)}};$('from').onchange=$('to').onchange=()=>{if(runs.length)draw(0)};$('introText').oninput=()=>draw(0);$('duration').onchange=()=>draw(0);$('preview').onclick=preview;$('export').onclick=exportVideo;draw(0);
 })();
