@@ -55,7 +55,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
 </section>
 <section class="panel" id="motionPackPanel">
  <div class="ey">06 / D.MOTION MOTION PACK</div><h2>D.Motion Motion Pack</h2>
- <p class="muted">Maak intro’s, outro’s en hoofdstuktitels in één herkenbare stijl. Kies een kant-en-klaar sjabloon of maak je eigen ontwerp. Pas teksten, stijl en duur aan en exporteer voor Instagram Edits.</p>
+ <p class="muted">Maak intro’s, outro’s en hoofdstuktitels in één herkenbare stijl. Kies een sjabloon, combineer bewegingsstijlen met extra animatie-effecten en bewaar je favoriete combinaties in je Motion-bibliotheek.</p>
  <div class="grid" style="margin-top:15px">
   <div class="field full"><label>KANT-EN-KLARE D.MOTION-SJABLONEN</label><select id="motionTemplate">
    <option value="custom">Eigen ontwerp</option>
@@ -79,6 +79,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
  </div>
  <div class="grid" style="margin-top:12px">
   <div class="field"><label>BEWEGINGSSTIJL</label><select id="motionMode"><option value="minimal">Minimalistisch · rustig en cinematografisch</option><option value="dynamic">Dynamisch · krachtig en energiek</option></select></div>
+  <div class="field"><label>EXTRA ANIMATIE</label><select id="motionEffect"><option value="line">Oranje lijnopbouw</option><option value="sweep">Lichtveeg</option><option value="zoom">Zachte zoom</option><option value="pulse">Dubbele pulse</option><option value="none">Geen extra effect</option></select></div>
   <div class="field"><label>DUUR</label><select id="motionDuration"><option value="1.5">1,5 seconde</option><option value="2">2 seconden</option><option value="2.5">2,5 seconden</option><option value="3" selected>3 seconden</option><option value="4">4 seconden</option><option value="5">5 seconden</option><option value="6">6 seconden</option><option value="8">8 seconden</option><option value="10">10 seconden</option></select></div>
  </div>
  <div class="preview"><canvas id="packCanvas" width="540" height="960"></canvas></div>
@@ -201,7 +202,7 @@ function drawPack(canvas){let c=canvas.getContext('2d'),W=canvas.width,H=canvas.
 function refreshPack(){drawPack($('packCanvas'));drawMotionFrame(0)}
 let motionRAF=null,motionStart=0;
 function drawMotionFrame(t,canvas=$('motionCanvas')){
- let c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=W/540,dur=Number($('motionDuration').value),p=Math.max(0,Math.min(1,t/dur)),mode=$('motionMode').value,type=$('packType').value;
+ let c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=W/540,dur=Number($('motionDuration').value),p=Math.max(0,Math.min(1,t/dur)),mode=$('motionMode').value,type=$('packType').value,effect=$('motionEffect')?.value||'line';
  c.clearRect(0,0,W,H);c.save();c.scale(scale,scale);c.fillStyle='#050505';c.fillRect(0,0,540,960);
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),lineP=ease(mode==='minimal'?p/.42:p/.22),titleP=ease(mode==='minimal'?(p-.25)/.42:(p-.12)/.28),subP=ease((p-(mode==='minimal'?.58:.34))/(mode==='minimal'?.25:.2));
  let title=$('packTitle').value.trim()||'OP WEG NAAR 50K',sub=$('packSub').value.trim()||'D.MOTION · MIJN REIS NAAR DE UHUT',cta=$('packCta').value.trim()||'VOLG MIJN REIS',center=270;
@@ -221,6 +222,10 @@ function drawMotionFrame(t,canvas=$('motionCanvas')){
  }else{
   c.save();c.globalAlpha=titleP;c.fillStyle=mode==='minimal'?'#f4f2ee':O;let lines=wrap(title,440,'900 39px Arial'),fontSize=lines.length>2?31:39;c.font=`900 ${fontSize}px Arial`;lines.forEach((v,i)=>c.fillText(v,center,470-(lines.length-1)*25+i*52+(mode==='dynamic'?(1-titleP)*45:0)));c.restore();c.save();c.globalAlpha=subP;c.fillStyle='#aaa';c.font='bold 13px Arial';c.letterSpacing='2px';let subs=wrap(sub,430,'bold 13px Arial');subs.forEach((v,i)=>c.fillText(v,center,470+lines.length*54+i*22));c.restore();
  }
+ if(effect==='line'){c.save();c.globalAlpha=.9*Math.min(1,p/.18)*(1-.35*p);c.strokeStyle=O;c.lineWidth=2;c.beginPath();let lw=300*ease(p);c.moveTo(center-lw/2,690);c.lineTo(center+lw/2,690);c.stroke();c.restore()}
+ else if(effect==='sweep'){let sx=-120+780*((p*1.35)%1);c.save();c.globalAlpha=.26*(1-p*.45);let g=c.createLinearGradient(sx-65,0,sx+65,0);g.addColorStop(0,'rgba(255,121,0,0)');g.addColorStop(.5,'rgba(255,255,255,.65)');g.addColorStop(1,'rgba(255,121,0,0)');c.fillStyle=g;c.fillRect(sx-65,300,130,390);c.restore()}
+ else if(effect==='zoom'){let z=1+.035*(1-ease(p));c.save();c.translate(center,500);c.scale(z,z);c.strokeStyle='rgba(255,121,0,.7)';c.lineWidth=1.5;c.strokeRect(-205,-155,410,310);c.restore()}
+ else if(effect==='pulse'){let pulse=(Math.sin(p*Math.PI*4)+1)/2;c.save();c.globalAlpha=.18+.35*pulse;c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.arc(center,500,145+22*pulse,0,Math.PI*2);c.stroke();c.restore()}
  if(mode==='dynamic'&&p>.48){c.globalAlpha=Math.min(1,(p-.48)/.18);c.fillStyle=O;c.fillRect(145,395,Math.max(0,250*ease((p-.48)/.28)),3)}
  c.restore();
 }
@@ -231,7 +236,7 @@ const MOTION_LIBRARY_KEY='dmotion-motion-library-v1';
 function readMotionLibrary(){try{return JSON.parse(localStorage.getItem(MOTION_LIBRARY_KEY)||'[]')}catch(e){return []}}
 function writeMotionLibrary(items){try{localStorage.setItem(MOTION_LIBRARY_KEY,JSON.stringify(items));return true}catch(e){$('libraryStatus').textContent='Opslaan lukt niet. Controleer de browseropslagruimte.';return false}}
 const MOTION_TEMPLATES={
- road:{type:'intro',title:'OP WEG NAAR 50K',sub:'D.MOTION · MIJN REIS NAAR DE UHUT',cta:'',mode:'minimal',style:'cinema'},
+ road:{type:'intro',title:'OP WEG NAAR 50K',sub:'D.MOTION · MIJN REIS NAAR DE UHUT',cta:'',mode:'minimal',effect:'line',style:'cinema'},
  step:{type:'chapter',title:'WEER EEN STAP VERDER',sub:'ELKE TRAINING TELT',cta:'',mode:'minimal',style:'cinema'},
  done:{type:'chapter',title:'TRAINING VOLTOOID',sub:'WEER GEWERKT AAN DE DOELEN',cta:'',mode:'dynamic',style:'sport'},
  limit:{type:'chapter',title:'GRENZEN VERLEGGEN',sub:'STAP VOOR STAP STERKER',cta:'',mode:'dynamic',style:'sport'},
@@ -242,15 +247,15 @@ const MOTION_TEMPLATES={
  consistent:{type:'chapter',title:'BLIJF CONSISTENT',sub:'KLEINE STAPPEN. GROTE DOELEN.',cta:'',mode:'dynamic',style:'sport'},
  follow:{type:'outro',title:'VAN BEGINNER NAAR ULTRALOPER',sub:'D.MOTION · MIJN REIS NAAR DE UHUT',cta:'VOLG MIJN REIS · OP WEG NAAR DE UHUT 50K',mode:'minimal',style:'cinema'}
 };
-$('applyTemplate').onclick=()=>{let key=$('motionTemplate').value,t=MOTION_TEMPLATES[key];if(!t){$('packStatus').textContent='Je kunt je eigen ontwerp blijven aanpassen.';return}$('packType').value=t.type;$('packTitle').value=t.title;$('packSub').value=t.sub;$('packCta').value=t.cta;$('motionMode').value=t.mode;$('packStyle').value=t.style;refreshPack();$('packStatus').textContent='Sjabloon toegepast. Je kunt alle teksten en instellingen nog aanpassen.'};
+$('applyTemplate').onclick=()=>{let key=$('motionTemplate').value,t=MOTION_TEMPLATES[key];if(!t){$('packStatus').textContent='Je kunt je eigen ontwerp blijven aanpassen.';return}$('packType').value=t.type;$('packTitle').value=t.title;$('packSub').value=t.sub;$('packCta').value=t.cta;$('motionMode').value=t.mode;$('motionEffect').value=t.effect||'line';$('packStyle').value=t.style;refreshPack();$('packStatus').textContent='Sjabloon toegepast. Je kunt alle teksten en instellingen nog aanpassen.'};
 $('motionTemplate').onchange=()=>{if($('motionTemplate').value==='custom')$('packStatus').textContent='Eigen ontwerp geselecteerd.'};
-function currentMotionPreset(){return {name:$('presetName').value.trim()||'D.Motion ontwerp',type:$('packType').value,style:$('packStyle').value,title:$('packTitle').value,sub:$('packSub').value,cta:$('packCta').value,mode:$('motionMode').value,duration:$('motionDuration').value,savedAt:new Date().toISOString()}}
+function currentMotionPreset(){return {name:$('presetName').value.trim()||'D.Motion ontwerp',type:$('packType').value,style:$('packStyle').value,title:$('packTitle').value,sub:$('packSub').value,cta:$('packCta').value,mode:$('motionMode').value,effect:$('motionEffect').value,duration:$('motionDuration').value,savedAt:new Date().toISOString()}}
 function refreshMotionLibrary(selectId=''){let items=readMotionLibrary(),sel=$('presetList'),old=selectId||sel.value;sel.innerHTML='';if(!items.length){let o=document.createElement('option');o.value='';o.textContent='Nog geen opgeslagen ontwerpen';sel.appendChild(o);return}items.forEach((item,i)=>{let o=document.createElement('option');o.value=String(i);o.textContent=item.name||('Ontwerp '+(i+1));sel.appendChild(o)});if(old!==''&&items[Number(old)])sel.value=old}
 $('savePreset').onclick=()=>{let items=readMotionLibrary(),item=currentMotionPreset();let existing=items.findIndex(x=>x.name.toLowerCase()===item.name.toLowerCase());if(existing>=0){items[existing]=item;refreshMotionLibrary(String(existing));}else{items.push(item);refreshMotionLibrary(String(items.length-1));}if(writeMotionLibrary(items))$('libraryStatus').textContent='“'+item.name+'” is opgeslagen. Je kunt het later opnieuw openen.'};
-$('loadPreset').onclick=()=>{let i=Number($('presetList').value),items=readMotionLibrary(),item=items[i];if(!item){$('libraryStatus').textContent='Kies eerst een opgeslagen ontwerp.';return}$('presetName').value=item.name||'';$('packType').value=item.type||'chapter';$('packStyle').value=item.style||'cinema';$('packTitle').value=item.title||'';$('packSub').value=item.sub||'';$('packCta').value=item.cta||'';$('motionMode').value=item.mode||'minimal';$('motionDuration').value=item.duration||'4';refreshPack();$('libraryStatus').textContent='“'+item.name+'” is geopend.'};
+$('loadPreset').onclick=()=>{let i=Number($('presetList').value),items=readMotionLibrary(),item=items[i];if(!item){$('libraryStatus').textContent='Kies eerst een opgeslagen ontwerp.';return}$('presetName').value=item.name||'';$('packType').value=item.type||'chapter';$('packStyle').value=item.style||'cinema';$('packTitle').value=item.title||'';$('packSub').value=item.sub||'';$('packCta').value=item.cta||'';$('motionMode').value=item.mode||'minimal';$('motionEffect').value=item.effect||'line';$('motionDuration').value=item.duration||'4';refreshPack();$('libraryStatus').textContent='“'+item.name+'” is geopend.'};
 $('deletePreset').onclick=()=>{let i=Number($('presetList').value),items=readMotionLibrary();if(!items[i]){$('libraryStatus').textContent='Kies eerst een opgeslagen ontwerp.';return}let name=items[i].name;items.splice(i,1);if(writeMotionLibrary(items)){refreshMotionLibrary();$('libraryStatus').textContent='“'+name+'” is verwijderd.'}};
 refreshMotionLibrary();
-$('packType').onchange=refreshPack;$('packStyle').onchange=refreshPack;$('packTitle').oninput=refreshPack;$('packSub').oninput=refreshPack;$('packCta').oninput=refreshPack;$('motionMode').onchange=refreshPack;$('motionDuration').onchange=refreshPack;$('packPreview').onclick=()=>{$('packStatus').textContent='Voorbeeld bijgewerkt.';refreshPack()};$('packDownload').onclick=downloadPack;$('motionPlay').onclick=playMotion;$('motionExport').onclick=exportMotion;refreshPack();
+$('packType').onchange=refreshPack;$('packStyle').onchange=refreshPack;$('packTitle').oninput=refreshPack;$('packSub').oninput=refreshPack;$('packCta').oninput=refreshPack;$('motionMode').onchange=refreshPack;$('motionEffect').onchange=refreshPack;$('motionDuration').onchange=refreshPack;$('packPreview').onclick=()=>{$('packStatus').textContent='Voorbeeld bijgewerkt.';refreshPack()};$('packDownload').onclick=downloadPack;$('motionPlay').onclick=playMotion;$('motionExport').onclick=exportMotion;refreshPack();
 $('kind').onchange=()=>{if(runs.length){buildGroups();if($('kind').value==='days')$('to').value=$('from').value;updateTrainingPicker();draw(0)}};$('from').onchange=()=>{if(runs.length){if($('kind').value==='days')$('to').value=$('from').value;updateTrainingPicker();draw(0)}};$('to').onchange=()=>{if(runs.length){updateTrainingPicker();draw(0)}};$('introText').oninput=()=>draw(0);$('personalText').oninput=()=>draw(0);$('duration').onchange=()=>draw(0);$('preview').onclick=preview;$('export').onclick=exportVideo;$('overlayExport').onclick=exportOverlay;['visualStyle','animationStyle','showChart','showTotal','showPersonal','showOutro'].forEach(id=>$(id).addEventListener('change',()=>draw(0)));draw(0);
 })();
 </script></body></html>
