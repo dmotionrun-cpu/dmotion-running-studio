@@ -55,8 +55,22 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
 </section>
 <section class="panel" id="motionPackPanel">
  <div class="ey">06 / D.MOTION MOTION PACK</div><h2>D.Motion Motion Pack</h2>
- <p class="muted">Maak intro’s, outro’s en hoofdstuktitels in één herkenbare stijl. Kies een rustige of dynamische animatie, pas de teksten aan en exporteer als transparante PNG of bewegende video voor Instagram Edits.</p>
+ <p class="muted">Maak intro’s, outro’s en hoofdstuktitels in één herkenbare stijl. Kies een kant-en-klaar sjabloon of maak je eigen ontwerp. Pas teksten, stijl en duur aan en exporteer voor Instagram Edits.</p>
  <div class="grid" style="margin-top:15px">
+  <div class="field full"><label>KANT-EN-KLARE D.MOTION-SJABLONEN</label><select id="motionTemplate">
+   <option value="custom">Eigen ontwerp</option>
+   <option value="road">OP WEG NAAR 50K</option>
+   <option value="step">WEER EEN STAP VERDER</option>
+   <option value="done">TRAINING VOLTOOID</option>
+   <option value="limit">GRENZEN VERLEGGEN</option>
+   <option value="week">DEZE WEEK IN BEELD</option>
+   <option value="pr">NIEUW PERSOONLIJK RECORD</option>
+   <option value="rest">RUSTDAG. HERSTEL IS TRAINING.</option>
+   <option value="build">DE VOORBEREIDING</option>
+   <option value="consistent">BLIJF CONSISTENT</option>
+   <option value="follow">VOLG MIJN REIS</option>
+  </select></div>
+  <div class="field full"><button class="btn" id="applyTemplate" type="button">GEBRUIK DIT SJABLOON</button></div>
   <div class="field"><label>ELEMENT</label><select id="packType"><option value="intro">Cinematische intro</option><option value="outro">D.Motion-outro</option><option value="chapter">Hoofdstuktitel / tussenbeeld</option><option value="stat">Sportieve statistiek-overlay</option></select></div>
   <div class="field"><label>STIJL</label><select id="packStyle"><option value="cinema">Cinematisch</option><option value="sport">Strak & sportief</option></select></div>
   <div class="field full"><label>HOOFDTEXT</label><input id="packTitle" maxlength="42" value="OP WEG NAAR 50K" placeholder="Bijvoorbeeld: WEER EEN STAP DICHTERBIJ"></div>
@@ -65,7 +79,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
  </div>
  <div class="grid" style="margin-top:12px">
   <div class="field"><label>BEWEGINGSSTIJL</label><select id="motionMode"><option value="minimal">Minimalistisch · rustig en cinematografisch</option><option value="dynamic">Dynamisch · krachtig en energiek</option></select></div>
-  <div class="field"><label>DUUR</label><select id="motionDuration"><option value="3">3 seconden</option><option value="4" selected>4 seconden</option><option value="5">5 seconden</option></select></div>
+  <div class="field"><label>DUUR</label><select id="motionDuration"><option value="1.5">1,5 seconde</option><option value="2">2 seconden</option><option value="2.5">2,5 seconden</option><option value="3" selected>3 seconden</option><option value="4">4 seconden</option><option value="5">5 seconden</option><option value="6">6 seconden</option><option value="8">8 seconden</option><option value="10">10 seconden</option></select></div>
  </div>
  <div class="preview"><canvas id="packCanvas" width="540" height="960"></canvas></div>
  <div class="actions"><button class="btn" id="packPreview">BEKIJK ELEMENT</button><button class="btn primary" id="packDownload">↓ DOWNLOAD TRANSPARANTE PNG</button></div>
@@ -81,7 +95,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
   <div class="actions"><button class="btn primary" id="savePreset">＋ BEWAAR ONTWERP</button><button class="btn" id="loadPreset">OPEN ONTWERP</button><button class="btn" id="deletePreset">VERWIJDER</button></div>
   <div class="status" id="libraryStatus">Je opgeslagen ontwerpen zijn alleen beschikbaar in deze browser op dit apparaat.</div>
  </div>
- <div class="hint">De PNG is transparant en geschikt als stilstaand element. Bewegende intro’s, outro’s en hoofdstuktitels worden als video met zwarte achtergrond geëxporteerd. Teksten blijven centraal in de veilige zone.</div>
+ <div class="hint">De PNG is transparant en geschikt als stilstaand element. Bewegende intro’s, outro’s en tussenbeelden worden als video geëxporteerd. Teksten blijven centraal in de veilige zone.</div>
  <div class="status" id="packStatus">Pas de tekst, stijl en beweging aan. Bekijk daarna de animatie of exporteer de intro als video.</div>
 </section>
 </main>
@@ -216,6 +230,20 @@ function downloadPack(){let c=document.createElement('canvas');c.width=1080;c.he
 const MOTION_LIBRARY_KEY='dmotion-motion-library-v1';
 function readMotionLibrary(){try{return JSON.parse(localStorage.getItem(MOTION_LIBRARY_KEY)||'[]')}catch(e){return []}}
 function writeMotionLibrary(items){try{localStorage.setItem(MOTION_LIBRARY_KEY,JSON.stringify(items));return true}catch(e){$('libraryStatus').textContent='Opslaan lukt niet. Controleer de browseropslagruimte.';return false}}
+const MOTION_TEMPLATES={
+ road:{type:'intro',title:'OP WEG NAAR 50K',sub:'D.MOTION · MIJN REIS NAAR DE UHUT',cta:'',mode:'minimal',style:'cinema'},
+ step:{type:'chapter',title:'WEER EEN STAP VERDER',sub:'ELKE TRAINING TELT',cta:'',mode:'minimal',style:'cinema'},
+ done:{type:'chapter',title:'TRAINING VOLTOOID',sub:'WEER GEWERKT AAN DE DOELEN',cta:'',mode:'dynamic',style:'sport'},
+ limit:{type:'chapter',title:'GRENZEN VERLEGGEN',sub:'STAP VOOR STAP STERKER',cta:'',mode:'dynamic',style:'sport'},
+ week:{type:'chapter',title:'DEZE WEEK IN BEELD',sub:'KILOMETERS · TRAINING · PROGRESSIE',cta:'',mode:'minimal',style:'sport'},
+ pr:{type:'chapter',title:'NIEUW PERSOONLIJK RECORD',sub:'WEER EEN MIJLPAAL VERDER',cta:'',mode:'dynamic',style:'sport'},
+ rest:{type:'chapter',title:'RUSTDAG',sub:'HERSTEL IS OOK TRAINING',cta:'',mode:'minimal',style:'cinema'},
+ build:{type:'chapter',title:'DE VOORBEREIDING',sub:'OP WEG NAAR DE UHUT 50K',cta:'',mode:'minimal',style:'cinema'},
+ consistent:{type:'chapter',title:'BLIJF CONSISTENT',sub:'KLEINE STAPPEN. GROTE DOELEN.',cta:'',mode:'dynamic',style:'sport'},
+ follow:{type:'outro',title:'VAN BEGINNER NAAR ULTRALOPER',sub:'D.MOTION · MIJN REIS NAAR DE UHUT',cta:'VOLG MIJN REIS · OP WEG NAAR DE UHUT 50K',mode:'minimal',style:'cinema'}
+};
+$('applyTemplate').onclick=()=>{let key=$('motionTemplate').value,t=MOTION_TEMPLATES[key];if(!t){$('packStatus').textContent='Je kunt je eigen ontwerp blijven aanpassen.';return}$('packType').value=t.type;$('packTitle').value=t.title;$('packSub').value=t.sub;$('packCta').value=t.cta;$('motionMode').value=t.mode;$('packStyle').value=t.style;refreshPack();$('packStatus').textContent='Sjabloon toegepast. Je kunt alle teksten en instellingen nog aanpassen.'};
+$('motionTemplate').onchange=()=>{if($('motionTemplate').value==='custom')$('packStatus').textContent='Eigen ontwerp geselecteerd.'};
 function currentMotionPreset(){return {name:$('presetName').value.trim()||'D.Motion ontwerp',type:$('packType').value,style:$('packStyle').value,title:$('packTitle').value,sub:$('packSub').value,cta:$('packCta').value,mode:$('motionMode').value,duration:$('motionDuration').value,savedAt:new Date().toISOString()}}
 function refreshMotionLibrary(selectId=''){let items=readMotionLibrary(),sel=$('presetList'),old=selectId||sel.value;sel.innerHTML='';if(!items.length){let o=document.createElement('option');o.value='';o.textContent='Nog geen opgeslagen ontwerpen';sel.appendChild(o);return}items.forEach((item,i)=>{let o=document.createElement('option');o.value=String(i);o.textContent=item.name||('Ontwerp '+(i+1));sel.appendChild(o)});if(old!==''&&items[Number(old)])sel.value=old}
 $('savePreset').onclick=()=>{let items=readMotionLibrary(),item=currentMotionPreset();let existing=items.findIndex(x=>x.name.toLowerCase()===item.name.toLowerCase());if(existing>=0){items[existing]=item;refreshMotionLibrary(String(existing));}else{items.push(item);refreshMotionLibrary(String(items.length-1));}if(writeMotionLibrary(items))$('libraryStatus').textContent='“'+item.name+'” is opgeslagen. Je kunt het later opnieuw openen.'};
