@@ -31,9 +31,9 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
 <section class="panel">
  <div class="ey">04 / BEKIJKEN EN OPSLAAN</div><h2>Jouw D.Motion-video</h2>
  <div class="preview"><canvas id="reel" width="540" height="960"></canvas></div>
- <div class="actions"><button class="btn primary" id="preview" disabled>▶ BEKIJK VIDEO</button><button class="btn" id="export" disabled>↓ SLA VIDEO OP</button></div>
+ <div class="actions"><button class="btn primary" id="preview" disabled>▶ BEKIJK VIDEO</button><button class="btn" id="export" disabled>↓ MAAK HD-BEELDREEKS</button></div>
  <div class="status" id="renderStatus">Importeer eerst je Strava-CSV.</div>
- <div class="hint">Formaat 9:16 · Zwarte achtergrond · Oranje #FF7900 · Witte typografie. Video-export is afhankelijk van browserondersteuning; we testen dit apart op iPhone.</div>
+ <div class="hint">Formaat 9:16 · Zwarte achtergrond · Oranje #FF7900 · Witte typografie. De app maakt een reeks PNG-beelden op 1080 × 1920. Je zet deze daarna in CapCut om naar een video.</div>
 </section>
 </main>
 <script>
@@ -66,53 +66,33 @@ else{let p=ease((t-chartEnd)/outro);c.globalAlpha=p;
  c.fillStyle='#f4f2ee';c.font='900 23px Arial';c.fillText('D.MOTION',270,875);c.fillStyle=O;c.font='bold 15px Arial';c.fillText('VOLG MIJN REIS',270,905);
  }c.restore()}
 function render(t){draw(t)}
-function preview(){cancelAnimationFrame(raf);let start=performance.now(),ms=Number($('duration').value)*1000;$('renderStatus').textContent='Video wordt afgespeeld…';function f(now){let e=now-start;draw(Math.min(ms,e)/1000);if(e<ms)raf=requestAnimationFrame(f);else $('renderStatus').textContent='Video bekijken afgerond.'}raf=requestAnimationFrame(f)}
-function exportVideo(){
- // Maak een echte 1080x1920 canvas en houd deze in het document tijdens de opname.
- let canvas=document.createElement('canvas');
- canvas.width=1080;canvas.height=1920;
- canvas.setAttribute('width','1080');canvas.setAttribute('height','1920');
- canvas.style.cssText='position:fixed;left:-1200px;top:0;width:1080px;height:1920px;opacity:0.01;pointer-events:none;z-index:-1';
- document.body.appendChild(canvas);
- draw(0,canvas);
- if(canvas.width!==1080||canvas.height!==1920){canvas.remove();$('renderStatus').textContent='De video kan niet op 1080 × 1920 worden klaargezet.';return}
- if(!canvas.captureStream||!window.MediaRecorder){canvas.remove();$('renderStatus').textContent='Deze browser ondersteunt deze video-opname niet.';return}
- let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
- if(!track){canvas.remove();$('renderStatus').textContent='De video-opname kon niet worden gestart.';return}
- if(track.requestFrame)track.requestFrame();
- let settings=track.getSettings?track.getSettings():{};
- // Toon eerst de afmetingen die Safari daadwerkelijk aan de videostream levert.
- if(settings.width&&settings.height&&(settings.width!==1080||settings.height!==1920)){
-   stream.getTracks().forEach(t=>t.stop());canvas.remove();
-   $('renderStatus').textContent='Safari levert momenteel '+settings.width+' × '+settings.height+' aan. De opname is gestopt om geen lage kwaliteit op te slaan.';
-   return;
+function preview(){cancelAnimationFrame(raf);let start=performance.now(),ms=Number($('duration').value)*1000;$('renderStatus').textContent='Voorvertoning wordt afgespeeld…';function f(now){let e=now-start;draw(Math.min(ms,e)/1000);if(e<ms)raf=requestAnimationFrame(f);else $('renderStatus').textContent='Voorvertoning klaar.'}raf=requestAnimationFrame(f)}
+async function exportVideo(){
+ const W=1080,H=1920,fps=10,canvas=document.createElement('canvas');
+ canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx){$('renderStatus').textContent='De hoge-resolutie-uitvoer kan niet worden gestart.';return}
+ const ms=Number($('duration').value)*1000,totalFrames=Math.ceil(ms/1000*fps);
+ $('renderStatus').textContent='Hoge-resolutiebeelden worden voorbereid. Dit kan even duren…';
+ // Load a ZIP library only when the user requests this export.
+ if(!window.JSZip){
+   try{await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+   catch(e){$('renderStatus').textContent='De exportbibliotheek kon niet worden geladen. Controleer je internetverbinding.';return}
  }
- let types=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'];
- let mime=types.find(x=>MediaRecorder.isTypeSupported(x));
- if(!mime){stream.getTracks().forEach(t=>t.stop());canvas.remove();$('renderStatus').textContent='Je browser ondersteunt geen geschikt videoformaat.';return}
- let rec;
- try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000})}
- catch(e){stream.getTracks().forEach(t=>t.stop());canvas.remove();$('renderStatus').textContent='De video-opname kon niet starten. Probeer het opnieuw.';return}
- let chunks=[];
- rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onerror=()=>{$('renderStatus').textContent='Er ging iets mis tijdens het maken van de video.'};
- rec.onstop=()=>{
-   let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='D-Motion-video-1080x1920.'+(mime.includes('mp4')?'mp4':'webm');
-   document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),15000);
-   $('renderStatus').textContent='Opname afgerond. De canvas-stream was 1080 × 1920. Controleer de opgeslagen videogegevens op je iPhone.';
-   stream.getTracks().forEach(t=>t.stop());canvas.remove();
- };
- rec.start(250);
- let start=performance.now(),ms=Number($('duration').value)*1000;
- $('renderStatus').textContent='Video wordt op 1080 × 1920 opgebouwd. Houd deze pagina open.';
- function frame(now){
-   let elapsed=now-start;draw(Math.min(ms,elapsed)/1000,canvas);
-   if(track.requestFrame)track.requestFrame();
-   if(elapsed<ms)requestAnimationFrame(frame);else setTimeout(()=>rec.stop(),700);
- }
- requestAnimationFrame(frame);
+ let zip=new JSZip(),folder=zip.folder('D-Motion-1080x1920');
+ try{
+   for(let i=0;i<totalFrames;i++){
+     draw(i/fps,canvas);
+     let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+     if(!blob)throw Error('Een beeld kon niet worden opgeslagen.');
+     folder.file('beeld-'+String(i+1).padStart(3,'0')+'.png',blob);
+     if(i%10===0){$('renderStatus').textContent='Beelden maken: '+Math.round((i+1)/totalFrames*100)+'%';await new Promise(r=>setTimeout(r,0))}
+   }
+   $('renderStatus').textContent='Alle beelden zijn klaar. ZIP-bestand wordt samengesteld…';
+   let blob=await zip.generateAsync({type:'blob',compression:'STORE'},meta=>{$('renderStatus').textContent='ZIP samenstellen: '+Math.round(meta.percent)+'%'});
+   let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='D-Motion-1080x1920-beelden.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+   $('renderStatus').textContent='Klaar! '+totalFrames+' beelden op 1080 × 1920 opgeslagen. Zet ze in CapCut achter elkaar op 0,1 seconde per beeld voor 10 beelden per seconde.';
+ }catch(e){$('renderStatus').textContent='Export afgebroken: '+e.message+'. Probeer eventueel 15 seconden of gebruik een computer.'}
 }
 $('choose').onclick=()=>$('csvFile').click();$('csvFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{load(await f.text(),f.name)}catch(err){$('status').textContent='Fout: '+err.message;$('status').style.color='#ff9b78'}};
 $('kind').onchange=()=>{if(runs.length){buildGroups();draw(0)}};$('from').onchange=$('to').onchange=()=>{if(runs.length)draw(0)};$('introText').oninput=()=>draw(0);$('duration').onchange=()=>draw(0);$('preview').onclick=preview;$('export').onclick=exportVideo;draw(0);
