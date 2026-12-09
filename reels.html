@@ -111,7 +111,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),O='#ff7900';
-function textShadow(c,enabled){if(enabled){c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=9;c.shadowOffsetX=2;c.shadowOffsetY=3}else{c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0}}
+function textShadow(c,enabled){if(enabled){c.shadowColor='rgba(0,0,0,1)';c.shadowBlur=16;c.shadowOffsetX=4;c.shadowOffsetY=5}else{c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0}}
 let runs=[],groups=[],frames=0,raf=null,selectedIds=new Set();
 function csvParse(t){t=t.replace(/^\uFEFF/,'');let first=t.split(/\r?\n/,1)[0]||'',delim=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',',rows=[],row=[],f='',q=false;for(let i=0;i<t.length;i++){let c=t[i];if(c==='"'&&q&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=!q;else if(c===delim&&!q){row.push(f);f=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);if(row.some(x=>x.trim()))rows.push(row);row=[];f=''}else f+=c}row.push(f);if(row.some(x=>x.trim()))rows.push(row);if(rows.length<2)throw Error('Geen gegevensregels gevonden.');return{headers:rows[0].map(x=>x.trim()),rows:rows.slice(1)}}
 function idx(h,terms){return h.findIndex(x=>terms.some(t=>x.toLocaleLowerCase('nl').trim()===t||x.toLocaleLowerCase('nl').includes(t)))}
