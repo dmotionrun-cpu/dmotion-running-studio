@@ -119,7 +119,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
   <div class="field" id="recapFromWrap" style="display:none"><label>VANAF</label><input type="date" id="recapFrom"></div>
   <div class="field" id="recapToWrap" style="display:none"><label>TOT EN MET</label><input type="date" id="recapTo"></div>
   <div class="field"><label>RECAPSTIJL</label><select id="recapStyle"><option value="full">Full recap · statistieken + routes</option><option value="stats">Statistics recap</option><option value="routes">Route recap</option></select></div>
-  <div class="field"><label>VIDEO DUUR</label><select id="recapDuration"><option value="15">15 seconden</option><option value="20" selected>20 seconden</option><option value="30">30 seconden</option></select></div>
+  <div class="field"><label>VIDEO DUUR</label><select id="recapDuration"><option value="6">6 seconden</option><option value="8" selected>8 seconden</option><option value="10">10 seconden</option><option value="15">15 seconden</option></select></div>
   <div class="field full"><label>TITEL</label><input id="recapTitle" maxlength="42" value="MIJN RUNNING RECAP"></div>
  </div>
  <div class="actions"><button class="btn primary" id="recapBuild" disabled>↻ BEREKEN RECAP</button><button class="btn" id="recapAnimate" disabled>▶ ANIMEER VOORBEELD</button><button class="btn" id="recapExport" disabled>↓ EXPORTEER VIDEO</button></div>
@@ -362,12 +362,20 @@ function drawRecap(progress=1){
  // Light street-like geometry in the background.
  for(let i=0;i<17;i++){let x=map.x+((i*83)%map.w),y=map.y+((i*59)%map.h);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+35+((i*17)%90),y-18+((i*29)%80));ctx.lineTo(x+70+((i*11)%100),y+22+((i*13)%70));ctx.strokeStyle='rgba(210,214,218,.08)';ctx.lineWidth=1.2;ctx.stroke()}
  if(routes.length){
-  let pts=routes.flatMap(r=>r.pts).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
-  let minLat=Math.min(...pts.map(p=>p.lat)),maxLat=Math.max(...pts.map(p=>p.lat)),minLon=Math.min(...pts.map(p=>p.lon)),maxLon=Math.max(...pts.map(p=>p.lon));
-  let latSpan=Math.max(.00001,maxLat-minLat),lonSpan=Math.max(.00001,maxLon-minLon),pad=35;
-  let scale=Math.min((map.w-pad*2)/lonSpan,(map.h-pad*2)/latSpan),drawW=lonSpan*scale,drawH=latSpan*scale,ox=map.x+(map.w-drawW)/2,oy=map.y+(map.h-drawH)/2;
-  let total=routes.reduce((n,r)=>n+r.pts.length,0),limit=Math.max(2,Math.floor(total*Math.max(.02,progress))),used=0;
-  routes.forEach((r,ri)=>{let count=Math.min(r.pts.length,Math.max(0,limit-used));if(count<2)return;ctx.beginPath();for(let j=0;j<count;j++){let p=r.pts[j],x=ox+(p.lon-minLon)*scale,y=oy+(maxLat-p.lat)*scale;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=8;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();ctx.strokeStyle=ri%4===0?'#ff7900':'rgba(255,121,0,.78)';ctx.lineWidth=ri%4===0?4.3:2.5;ctx.stroke();let first=r.pts[0],last=r.pts[Math.max(1,count-1)];for(let [p,fill] of [[first,white],[last,orange]]){let x=ox+(p.lon-minLon)*scale,y=oy+(maxLat-p.lat)*scale;ctx.beginPath();ctx.arc(x,y,ri%4===0?4:2.5,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}used+=count});
+  const pad=30, innerW=map.w-pad*2, innerH=map.h-pad*2;
+  const prepared=routes.map((r,ri)=>{
+   const pts=r.pts.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)); if(pts.length<2)return null;
+   const midLat=pts.reduce((a,p)=>a+p.lat,0)/pts.length, cos=Math.max(.15,Math.cos(midLat*Math.PI/180));
+   const xs=pts.map(p=>p.lon*cos), ys=pts.map(p=>p.lat);
+   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+   const spanX=Math.max(1e-8,maxX-minX),spanY=Math.max(1e-8,maxY-minY),scale=Math.min(innerW/spanX,innerH/spanY)*.94;
+   const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+   const coords=pts.map(p=>({x:map.x+map.w/2+(p.lon*cos-cx)*scale,y:map.y+map.h/2-(p.lat-cy)*scale}));
+   return {coords,ri,km:r.km};
+  }).filter(Boolean);
+  prepared.forEach(r=>{const count=Math.max(2,Math.min(r.coords.length,Math.ceil(r.coords.length*Math.max(.025,progress))));ctx.beginPath();for(let j=0;j<count;j++){const p=r.coords[j];if(j===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='rgba(205,211,216,.34)';ctx.lineWidth=2.15;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()});
+  const highlight=prepared.reduce((best,r)=>!best||r.km>best.km?r:best,null);
+  if(highlight){const count=Math.max(2,Math.min(highlight.coords.length,Math.ceil(highlight.coords.length*Math.max(.025,progress))));ctx.beginPath();for(let j=0;j<count;j++){const p=highlight.coords[j];if(j===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='rgba(255,121,0,.20)';ctx.lineWidth=10;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();ctx.strokeStyle='#ff7900';ctx.lineWidth=3.4;ctx.stroke()}
  }else{ctx.fillStyle=muted;ctx.font='15px Arial';ctx.textAlign='center';ctx.fillText('GEEN GPS-ROUTES IN DEZE PERIODE',W/2,map.y+map.h/2);ctx.textAlign='left'}
  // Map corner label.
  ctx.fillStyle='rgba(5,6,7,.68)';roundRect(ctx,map.x+14,map.y+14,105,28,8);ctx.fill();ctx.fillStyle=white;ctx.font='700 10px Arial';ctx.fillText(routes.length+' GPS ROUTES',map.x+25,map.y+32);
