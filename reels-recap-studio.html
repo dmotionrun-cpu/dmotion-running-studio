@@ -88,7 +88,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
  <div class="grid" style="margin-top:12px">
   <div class="field"><label>BEWEGINGSSTIJL</label><select id="motionMode"><option value="minimal">Minimalistisch · rustig en cinematografisch</option><option value="dynamic">Dynamisch · krachtig en energiek</option></select></div>
   <div class="field"><label>EXTRA ANIMATIE</label><select id="motionEffect"><option value="line">Oranje lijnopbouw</option><option value="sweep">Lichtveeg</option><option value="zoom">Zachte zoom</option><option value="pulse">Dubbele pulse</option><option value="slide">Vloeiende zijwaartse beweging</option><option value="reveal">Lijn onthult titel</option><option value="orbit">Oranje bewegingsboog</option><option value="none">Geen extra effect</option></select></div>
-  <div class="field"><label>DUUR</label><select id="motionDuration"><option value="1.5">1,5 seconde</option><option value="2">2 seconden</option><option value="2.5">2,5 seconden</option><option value="3" selected>3 seconden</option><option value="4">4 seconden</option><option value="5">5 seconden</option><option value="6">6 seconden</option><option value="8">8 seconden</option><option value="10">10 seconden</option></select></div>
+  <div class="field"><label>DUUR</label><select id="motionDuration"><option value="1.5">1,5 seconde</option><option value="2">2 seconden</option><option value="2.5">2,5 seconden</option><option value="3" selected>3 seconden</option><option value="4">4 seconden</option><option value="5">5 seconden</option><option value="6" selected>6 seconden</option><option value="8">8 seconden</option><option value="10">10 seconden</option></select></div>
  </div>
  <div class="preview"><canvas id="packCanvas" width="540" height="960"></canvas></div>
  <div class="actions"><button class="btn" id="packPreview">BEKIJK ELEMENT</button><button class="btn primary" id="packDownload">↓ DOWNLOAD TRANSPARANTE PNG</button></div>
@@ -119,7 +119,7 @@ main{max-width:900px;margin:auto;padding:24px 18px 48px}.ey{font-size:10px;lette
   <div class="field" id="recapFromWrap" style="display:none"><label>VANAF</label><input type="date" id="recapFrom"></div>
   <div class="field" id="recapToWrap" style="display:none"><label>TOT EN MET</label><input type="date" id="recapTo"></div>
   <div class="field"><label>RECAPSTIJL</label><select id="recapStyle"><option value="full">Full recap · statistieken + routes</option><option value="stats">Statistics recap</option><option value="routes">Route recap</option></select></div>
-  <div class="field"><label>VIDEO DUUR</label><select id="recapDuration"><option value="6">6 seconden</option><option value="8" selected>8 seconden</option><option value="10">10 seconden</option><option value="15">15 seconden</option></select></div>
+  <div class="field"><label>VIDEO DUUR</label><select id="recapDuration"><option value="6" selected>6 seconden</option><option value="8">8 seconden</option><option value="10">10 seconden</option><option value="15">15 seconden</option></select></div>
   <div class="field full"><label>TITEL</label><input id="recapTitle" maxlength="42" value="MIJN RUNNING RECAP"></div>
  </div>
  <div class="actions"><button class="btn primary" id="recapBuild" disabled>↻ BEREKEN RECAP</button><button class="btn" id="recapAnimate" disabled>▶ ANIMEER VOORBEELD</button><button class="btn" id="recapExport" disabled>↓ EXPORTEER VIDEO</button></div>
@@ -373,9 +373,25 @@ function drawRecap(progress=1){
    const coords=pts.map(p=>({x:map.x+map.w/2+(p.lon*cos-cx)*scale,y:map.y+map.h/2-(p.lat-cy)*scale}));
    return {coords,ri,km:r.km};
   }).filter(Boolean);
-  prepared.forEach(r=>{const count=Math.max(2,Math.min(r.coords.length,Math.ceil(r.coords.length*Math.max(.025,progress))));ctx.beginPath();for(let j=0;j<count;j++){const p=r.coords[j];if(j===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='rgba(205,211,216,.34)';ctx.lineWidth=2.15;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()});
-  const highlight=prepared.reduce((best,r)=>!best||r.km>best.km?r:best,null);
-  if(highlight){const count=Math.max(2,Math.min(highlight.coords.length,Math.ceil(highlight.coords.length*Math.max(.025,progress))));ctx.beginPath();for(let j=0;j<count;j++){const p=highlight.coords[j];if(j===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='rgba(255,121,0,.20)';ctx.lineWidth=10;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();ctx.strokeStyle='#ff7900';ctx.lineWidth=3.4;ctx.stroke()}
+  // Dynamische route-sequentie: iedere training verschijnt afzonderlijk,
+  // snel en volledig op dezelfde kaartpositie. Eerdere routes blijven liggen,
+  // zodat de overlappende D.Motion-routecompositie zich laag voor laag vormt.
+  prepared.sort((a,b)=>a.ri-b.ri);
+  const sequence=Math.min(prepared.length,Math.max(0,progress)*prepared.length);
+  prepared.forEach((r,i)=>{
+   const local=Math.max(0,Math.min(1,sequence-i));
+   if(local<=0)return; // volgende route verschijnt pas in haar eigen beat
+   const eased=1-Math.pow(1-local,1.35);
+   const count=Math.max(2,Math.min(r.coords.length,Math.ceil(r.coords.length*eased)));
+   ctx.beginPath();
+   for(let j=0;j<count;j++){const pt=r.coords[j];if(j===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y)}
+   const active=local<1;
+   ctx.lineJoin='round';ctx.lineCap='round';
+   if(active){ctx.save();ctx.shadowColor='rgba(255,121,0,.72)';ctx.shadowBlur=13;ctx.strokeStyle='rgba(255,121,0,.32)';ctx.lineWidth=9;ctx.stroke();ctx.restore()}
+   ctx.strokeStyle=active?'#ff7900':'rgba(255,121,0,.82)';
+   ctx.lineWidth=active?4.2:2.7;ctx.stroke();
+   if(active&&count>1){const tip=r.coords[count-1];ctx.beginPath();ctx.arc(tip.x,tip.y,5,0,Math.PI*2);ctx.fillStyle='#fff3e8';ctx.shadowColor='#ff7900';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0}
+  });
  }else{ctx.fillStyle=muted;ctx.font='15px Arial';ctx.textAlign='center';ctx.fillText('GEEN GPS-ROUTES IN DEZE PERIODE',W/2,map.y+map.h/2);ctx.textAlign='left'}
  // Map corner label.
  ctx.fillStyle='rgba(5,6,7,.68)';roundRect(ctx,map.x+14,map.y+14,105,28,8);ctx.fill();ctx.fillStyle=white;ctx.font='700 10px Arial';ctx.fillText(routes.length+' GPS ROUTES',map.x+25,map.y+32);
