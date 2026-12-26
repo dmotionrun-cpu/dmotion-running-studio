@@ -320,6 +320,8 @@ $('kind').onchange=()=>{if(runs.length){buildGroups();if($('kind').value==='days
 (()=>{
 const $r=id=>document.getElementById(id);let recapRuns=[],recapRoutes=[],recapSelected=[],recapAnim=0,recapFrame=0;
 const months={jan:0,januari:0,feb:1,februari:1,mrt:2,maart:2,apr:3,april:3,mei:4,jun:5,juni:5,jul:6,juli:6,aug:7,augustus:7,sep:8,september:8,okt:9,oktober:9,nov:10,november:10,dec:11,december:11};
+// Local rounded-rectangle path helper for the recap canvas (Safari-safe).
+function roundRect(ctx,x,y,w,h,r){r=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2));ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
 function parseNLDate(v){if(!v)return null;let s=String(v).trim();let m=s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);if(m){let mo=months[m[2].toLowerCase()];if(mo===undefined)return null;return new Date(+m[3],mo,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0))}let d=new Date(s);return isNaN(d)?null:d}
 function num(v){if(v===null||v===undefined||v==='')return 0;let n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:0}
 function csvRows(text){let parsed=Papa.parse(text,{header:true,skipEmptyLines:true,dynamicTyping:false});if(parsed.errors.length)console.warn('CSV parse warnings',parsed.errors.slice(0,3));return parsed.data}
