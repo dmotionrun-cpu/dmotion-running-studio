@@ -457,7 +457,7 @@ $r('recapZip').addEventListener('change',e=>{let f=e.target.files[0];if(f)import
 </script>
 <script>
 (()=>{
- const API='https://dmotion-strava-recovery-test.d-motion-run.workers.dev';
+ const API='https://test.d-motion-run.workers.dev';
  const status=document.getElementById('stravaStatus'),connect=document.getElementById('stravaConnect'),sync=document.getElementById('stravaSync');
  let session=localStorage.getItem('dmotion_strava_session_test')||'';
  const hash=new URLSearchParams(location.hash.replace(/^#/,'').replace(/^\?/,' '));
