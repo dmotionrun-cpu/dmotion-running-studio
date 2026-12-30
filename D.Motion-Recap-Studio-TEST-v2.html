@@ -450,6 +450,9 @@ function drawRunSignature(){
  if(extras.length){const count=Math.min(2,extras.length),gap=extras.length>2?W/3:W/(count+1);extras.forEach((v,i)=>{const row=i<2?0:1,col=i%2,x=extras.length===1?W/2:(col===0?W/3:W*2/3),y=row?1745:1680;ctx.fillStyle=muted;ctx.font='700 18px Arial';ctx.fillText(v[0],x,y);ctx.fillStyle=white;ctx.font='800 29px Arial';ctx.fillText(v[1],x,y+43)})}
  ctx.fillStyle=accent;ctx.fillRect(420,1860,240,6);
 }
+// D.Motion Run Signature delegated handler: survives later UI initializers replacing button handlers.
+document.addEventListener('click',e=>{const b=e.target.closest('#signatureRefresh');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const status=$r('signatureStatus');try{drawRunSignature();if(status)status.textContent='Run Outro opnieuw opgebouwd voor '+($r('signatureActivity').selectedOptions[0]?.textContent||'de geselecteerde activiteit')+'.'}catch(err){if(status)status.textContent='Run Outro-fout: '+(err?.message||String(err));console.error('D.Motion Run Signature',err)}},true);
+document.addEventListener('change',e=>{if(!e.target.matches('#signatureActivity,#signatureAccent,#signatureRouteStyle,#signatureBackground'))return;const status=$r('signatureStatus');try{drawRunSignature();if(status&&e.target.id==='signatureActivity')status.textContent='Geselecteerde training opnieuw geladen.'}catch(err){if(status)status.textContent='Run Outro-fout: '+(err?.message||String(err));console.error('D.Motion Run Signature change',err)}},true);
 function routeBounds(routes){let pts=routes.flatMap(r=>r.pts);if(!pts.length)return null;let minLat=Math.min(...pts.map(p=>p.lat)),maxLat=Math.max(...pts.map(p=>p.lat)),minLon=Math.min(...pts.map(p=>p.lon)),maxLon=Math.max(...pts.map(p=>p.lon));return {minLat,maxLat,minLon,maxLon}}
 function drawRecap(progress=1){
  let c=$r('recapCanvas'),ctx=c.getContext('2d'),W=c.width,H=c.height;
