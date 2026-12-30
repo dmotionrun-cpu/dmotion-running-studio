@@ -450,7 +450,34 @@ function drawRecap(progress=1){
  ctx.fillStyle=orange;ctx.fillRect(42,940,456,3);
 }
 function animateRecap(){cancelAnimationFrame(recapAnim);const duration=Math.max(2000,(+$r('recapDuration').value||6)*1000),buildMs=Math.max(1000,duration-1200);drawRecap(0);$r('recapStatus').textContent='Route-animatie wordt afgespeeld…';let start=null;function frame(t){if(start===null)start=t;const elapsed=t-start,p=Math.min(1,elapsed/buildMs);drawRecap(p);if(elapsed<duration)recapAnim=requestAnimationFrame(frame);else{$r('recapStatus').textContent=`Animatie klaar · ${recapSelected.length} trainingen · ${recapRoutes.filter(r=>recapSelected.some(a=>a.id===r.id)).length} routes.`;recapAnim=0}}recapAnim=requestAnimationFrame(frame)}
-async function exportRecap(){let c=$r('recapCanvas');if(!c.captureStream||!window.MediaRecorder){$r('recapStatus').textContent='Video-opname wordt niet ondersteund in deze browser. Gebruik de preview of probeer Chrome/Safari op een bijgewerkte versie.';return}let stream=c.captureStream(30),mime=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){$r('recapStatus').textContent='Deze browser ondersteunt geen geschikte video-export.';return}let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let type=rec.mimeType||'video/webm',blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='D.Motion-Running-Recap.'+(type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);stream.getTracks().forEach(t=>t.stop());$r('recapStatus').textContent='Video-export gereed.'};$r('recapStatus').textContent='Video wordt opgenomen…';rec.start();let start=performance.now(),duration=+$r('recapDuration').value*1000,buildMs=Math.max(1000,duration-1800);function f(t){let p=Math.min(1,(t-start)/buildMs);drawRecap(p);if(t-start<duration)requestAnimationFrame(f);else setTimeout(()=>rec.stop(),150)}requestAnimationFrame(f)}
+let recapExportUrl=null;
+async function exportRecap(){
+ const c=$r('recapCanvas'),status=$r('recapStatus'),button=$r('recapExport');
+ if(!recapSelected.length){status.textContent='Bereken eerst een recap met trainingen.';return}
+ if(!c.captureStream||!window.MediaRecorder){status.textContent='Deze browser ondersteunt geen canvas-video-opname. Werk Safari bij of gebruik Chrome op een computer.';return}
+ let stream=null,rec=null;
+ try{
+  const mime=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  stream=c.captureStream(30);
+  rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12000000}:undefined);
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());status.textContent='Video-export kon niet starten: '+(e.message||e);console.error(e);return}
+ const chunks=[];button.disabled=true;status.textContent='Video wordt opgenomen… Houd deze pagina open tot de export klaar is.';
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onerror=e=>{button.disabled=false;stream.getTracks().forEach(t=>t.stop());status.textContent='Fout tijdens video-opname: '+(e.error&&e.error.message||'onbekende opnamefout');console.error(e)};
+ rec.onstop=()=>{
+  stream.getTracks().forEach(t=>t.stop());button.disabled=false;
+  const type=rec.mimeType||mime||'video/webm',blob=new Blob(chunks,{type});
+  if(!blob.size){status.textContent='De video-opname is leeg. Probeer opnieuw.';return}
+  if(recapExportUrl)URL.revokeObjectURL(recapExportUrl);
+  recapExportUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=recapExportUrl;a.download='D.Motion-Running-Recap.'+(type.includes('mp4')?'mp4':'webm');a.textContent='Tik hier om de video op te slaan';a.style.cssText='display:inline-block;margin-top:8px;padding:12px 16px;border:1px solid var(--o);border-radius:10px;color:var(--o);font-weight:800;text-decoration:none';
+  status.replaceChildren(document.createTextNode('Video klaar ('+(type.includes('mp4')?'MP4':'WebM')+' · '+(blob.size/1048576).toFixed(1)+' MB). '),a);
+ };
+ rec.start(250);
+ const start=performance.now(),duration=Math.max(2000,(+$r('recapDuration').value||6)*1000),buildMs=Math.max(1000,duration-1200);
+ function frame(t){const elapsed=t-start,p=Math.min(1,elapsed/buildMs);drawRecap(p);if(elapsed<duration)requestAnimationFrame(frame);else setTimeout(()=>{if(rec.state==='recording')rec.stop()},300)}
+ requestAnimationFrame(frame);
+}
 function drawCustomTextOverlay(){
  const c=$r('customOverlayCanvas'),ctx=c.getContext('2d'),text=$r('customOverlayText').value.trim(),size=+$r('customOverlaySize').value,color=$r('customOverlayColor').value,position=$r('customOverlayPosition').value,align=$r('customOverlayAlign').value,leading=+$r('customOverlayLeading').value,shadow=$r('customOverlayShadow').checked;
  ctx.clearRect(0,0,c.width,c.height);if(!text)return;
