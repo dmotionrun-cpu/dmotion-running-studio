@@ -415,7 +415,7 @@ function refreshSignaturePicker(){
  const sorted=[...recapRuns].sort((a,b)=>b.date-a.date);
  if(!sorted.length){sel.add(new Option('Nog geen hardloopactiviteiten geladen',''));$r('signatureRefresh').disabled=true;$r('signatureDownload').disabled=true;return}
  sorted.forEach(a=>{const d=a.date instanceof Date?a.date:new Date(a.date);const label=(Number.isFinite(+d)?d.toLocaleDateString('nl-NL',{day:'2-digit',month:'short',year:'numeric'}):'Datum onbekend')+' · '+a.name+' · '+a.km.toFixed(2).replace('.',',')+' km';sel.add(new Option(label,a.id))});
- sel.value=sorted.some(a=>a.id===previous)?previous:sorted[0].id;$r('signatureRefresh').disabled=false;$r('signatureDownload').disabled=false;$r('signatureStatus').textContent=sorted.length+' hardloopactiviteiten beschikbaar · '+recapRoutes.filter(r=>sorted.some(a=>String(a.id)===String(r.id))).length+' GPS-routes gevonden.';drawRunSignature();
+ sel.value=sorted.some(a=>a.id===previous)?previous:sorted[0].id;$r('signatureRefresh').disabled=false;$r('signatureDownload').disabled=false;$r('signatureStatus').textContent=sorted.length+' hardloopactiviteiten beschikbaar · '+recapRoutes.filter(r=>sorted.some(a=>String(a.id)===String(r.id))).length+' GPS-routes gevonden.';try{drawRunSignature()}catch(renderError){$r('signatureStatus').textContent+=' · Previewfout: '+(renderError?.message||renderError);console.error('Run Signature preview',renderError)}
 }
 function drawRunSignature(){
  const c=$r('signatureCanvas');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,selector=$r('signatureActivity'),selectedId=selector?String(selector.options[selector.selectedIndex]?.value??''):'',activity=recapRuns.find(a=>String(a.id)===selectedId);
@@ -440,8 +440,8 @@ function drawRunSignature(){
   ctx.textAlign='center';ctx.fillStyle=muted;ctx.font='500 24px Arial';ctx.fillText('GPS-ROUTE NIET BESCHIKBAAR',W/2,640);
  }
  // Brand lockup and activity data.
- ctx.textAlign='center';ctx.fillStyle=accent;ctx.font='900 48px Arial';ctx.letterSpacing='8px';ctx.fillText('D.MOTION',W/2,1320);ctx.letterSpacing='0px';
- ctx.fillStyle=muted;ctx.font='700 20px Arial';ctx.letterSpacing='5px';ctx.fillText('RUN SIGNATURE',W/2,1364);ctx.letterSpacing='0px';
+ ctx.textAlign='center';ctx.fillStyle=accent;ctx.font='900 48px Arial';ctx.fillText('D.MOTION',W/2,1320);
+ ctx.fillStyle=muted;ctx.font='700 20px Arial';ctx.fillText('RUN SIGNATURE',W/2,1364);
  const d=activity.date instanceof Date?activity.date:new Date(activity.date);
  ctx.fillStyle=white;ctx.font='700 27px Arial';if(Number.isFinite(+d))ctx.fillText(d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}).toUpperCase(),W/2,1435);
  const stats=[['AFSTAND',activity.km.toFixed(2).replace('.',',')+' km'],['TEMPO',signaturePace(activity)],['TIJD',signatureTime(activity.moving)]].filter(x=>x[1]);
