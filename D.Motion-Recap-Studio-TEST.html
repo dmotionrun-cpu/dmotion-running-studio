@@ -351,6 +351,8 @@ window.dmotionApplyReelData=function(items,source='Strava'){
 <script>
 (()=>{
 const $r=id=>document.getElementById(id);let recapRuns=[],recapRoutes=[],recapSelected=[],recapAnim=0,recapFrame=0;
+function dmColor(id,fallback){const el=document.getElementById(id);if(el&&el.value&&el.value!=='auto')return el.value;const brand=document.getElementById('brandColor');return brand&&brand.value?brand.value:(fallback||'#FF7900')}
+
 const months={jan:0,januari:0,feb:1,februari:1,mrt:2,maart:2,apr:3,april:3,mei:4,jun:5,juni:5,jul:6,juli:6,aug:7,augustus:7,sep:8,september:8,okt:9,oktober:9,nov:10,november:10,dec:11,december:11};
 // Local rounded-rectangle path helper for the recap canvas (Safari-safe).
 function roundRect(ctx,x,y,w,h,r){r=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2));ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
