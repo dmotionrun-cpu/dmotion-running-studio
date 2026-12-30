@@ -458,6 +458,22 @@ function drawRunSignature(){
 // D.Motion Run Signature delegated handler: survives later UI initializers replacing button handlers.
 document.addEventListener('click',e=>{const b=e.target.closest('#signatureRefresh');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const status=$r('signatureStatus');try{drawRunSignature();if(status)status.textContent='Run Outro opnieuw opgebouwd voor '+($r('signatureActivity').selectedOptions[0]?.textContent||'de geselecteerde activiteit')+'.'}catch(err){if(status)status.textContent='Run Outro-fout: '+(err?.message||String(err));console.error('D.Motion Run Signature',err)}},true);
 document.addEventListener('change',e=>{if(!e.target.matches('#signatureActivity,#signatureAccent,#signatureRouteStyle,#signatureBackground'))return;const status=$r('signatureStatus');try{drawRunSignature();if(status&&e.target.id==='signatureActivity')status.textContent='Geselecteerde training opnieuw geladen.'}catch(err){if(status)status.textContent='Run Outro-fout: '+(err?.message||String(err));console.error('D.Motion Run Signature change',err)}},true);
+async function exportRunSignaturePNG(){
+ const status=$r('signatureStatus'),canvas=$r('signatureCanvas');
+ try{
+  drawRunSignature();
+  const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(new Error('De PNG-afbeelding kon niet worden aangemaakt.')),'image/png')}catch(e){reject(e)}});
+  const activity=recapRuns.find(x=>String(x.id)===$r('signatureActivity').value);
+  const filename='D-Motion-Run-Outro-'+(activity?.date instanceof Date?dateKey(activity.date):'run')+'.png';
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=filename;link.target='_blank';link.rel='noopener';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent='PNG klaargezet · 1080 × 1920. Als iOS de afbeelding opent in plaats van downloadt, houd de afbeelding ingedrukt en kies Bewaar in Foto’s.';
+ }catch(e){status.textContent='PNG-exportfout: '+(e?.message||String(e));console.error('D.Motion Run Signature PNG export',e)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#signatureDownload');if(!b)return;e.preventDefault();e.stopImmediatePropagation();exportRunSignaturePNG()},true);
+
 function routeBounds(routes){let pts=routes.flatMap(r=>r.pts);if(!pts.length)return null;let minLat=Math.min(...pts.map(p=>p.lat)),maxLat=Math.max(...pts.map(p=>p.lat)),minLon=Math.min(...pts.map(p=>p.lon)),maxLon=Math.max(...pts.map(p=>p.lon));return {minLat,maxLat,minLon,maxLon}}
 function drawRecap(progress=1){
  let c=$r('recapCanvas'),ctx=c.getContext('2d'),W=c.width,H=c.height;
