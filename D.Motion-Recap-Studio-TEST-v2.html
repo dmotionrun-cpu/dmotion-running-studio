@@ -471,7 +471,7 @@ function drawRecap(progress=1){
  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#151719');bg.addColorStop(.58,'#090a0c');bg.addColorStop(1,'#050607');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  const glow=ctx.createRadialGradient(270,280,8,270,280,430);glow.addColorStop(0,glowColor+'1f');glow.addColorStop(1,`rgba(${brandRgb},0)`);ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
  // Brand appears once only.
- ctx.fillStyle=orange;ctx.fillRect(42,40,42,4);ctx.font='800 12px Arial,sans-serif';ctx.letterSpacing='2.4px';ctx.fillText('D.MOTION',42,67);ctx.letterSpacing='0px';
+ ctx.fillStyle=orange;ctx.fillRect(42,40,42,4);ctx.font='800 12px Arial,sans-serif';ctx.fillText('D.MOTION',42,67);
  // Large route field: every activity is normalized to the same center and scale.
  const map={x:18,y:91,w:504,h:465};
  ctx.save();ctx.beginPath();roundRect(ctx,map.x,map.y,map.w,map.h,22);ctx.clip();
@@ -510,17 +510,17 @@ function drawRecap(progress=1){
  const avgPace=pace(moving,km),movingLabel=Math.floor(moving/3600)+'u '+Math.round(moving%3600/60)+'m',elevLabel=Math.round(elev).toLocaleString('nl-NL')+' m';
  const metric=(label,value,x,y,w,kind='plain')=>{
   if(kind==='card'){ctx.fillStyle='rgba(255,255,255,.045)';ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;roundRect(ctx,x,y-28,w,76,12);ctx.fill();ctx.stroke()}
-  ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='700 9px Arial,sans-serif';ctx.letterSpacing='1.1px';ctx.fillText(label,x+ (kind==='card'?12:0),y);ctx.letterSpacing='0px';
+  ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='700 9px Arial,sans-serif';ctx.fillText(label,x+ (kind==='card'?12:0),y);
   ctx.fillStyle=white;ctx.font=kind==='card'?'800 20px Arial,sans-serif':'800 21px Arial,sans-serif';ctx.fillText(value,x+(kind==='card'?12:0),y+29);
  };
  // Period and activity count stay consistent across all three visual systems.
- ctx.fillStyle=orange;ctx.font='800 12px Arial,sans-serif';ctx.letterSpacing='2px';ctx.fillText(periodLabel,42,590);ctx.letterSpacing='0px';
+ ctx.fillStyle=orange;ctx.font='800 12px Arial,sans-serif';ctx.fillText(periodLabel,42,590);
  if(periodMode==='quarter'){ctx.fillStyle='rgba(245,243,239,.58)';ctx.font='600 10px Arial,sans-serif';ctx.fillText(dateRangeLabel,42,612)}
- ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='700 9px Arial,sans-serif';ctx.letterSpacing='1px';ctx.fillText(String(recapSelected.length).padStart(2,'0')+' RUNS',498,590);ctx.letterSpacing='0px';ctx.textAlign='left';
+ ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='700 9px Arial,sans-serif';ctx.fillText(String(recapSelected.length).padStart(2,'0')+' RUNS',498,590);ctx.textAlign='left';
  if(layout==='minimal'){
   ctx.fillStyle=white;ctx.font='700 45px Arial,sans-serif';ctx.fillText(yearLabel,42,666);
   ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(42,694,456,1);
-  if(style!=='routes'){ctx.fillStyle=muted;ctx.font='700 9px Arial,sans-serif';ctx.letterSpacing='1.5px';ctx.fillText('TOTALE AFSTAND',42,733);ctx.letterSpacing='0px';ctx.fillStyle=white;ctx.font='500 53px Arial,sans-serif';ctx.fillText(km.toFixed(1).replace('.',',')+' km',40,794)}
+  if(style!=='routes'){ctx.fillStyle=muted;ctx.font='700 9px Arial,sans-serif';ctx.fillText('TOTALE AFSTAND',42,733);ctx.fillStyle=white;ctx.font='500 53px Arial,sans-serif';ctx.fillText(km.toFixed(1).replace('.',',')+' km',40,794)}
   if(style!=='stats'){metric('BEWEEGTIJD',movingLabel,42,850,205);metric('HOOGTEMETERS',elevLabel,278,850,210)}
   ctx.fillStyle=muted;ctx.font='11px Arial,sans-serif';ctx.fillText('GEM. TEMPO  '+avgPace+'     LANGSTE RUN  '+longest.toFixed(1).replace('.',',')+' KM',42,916);
  }else if(layout==='athletic'){
@@ -534,7 +534,7 @@ function drawRecap(progress=1){
   // Editorial: the original oversized hero metric and restrained footer.
   ctx.fillStyle=white;ctx.font=yearLabel.length>4?'800 54px Arial,sans-serif':'900 62px Arial,sans-serif';ctx.fillText(yearLabel,40,680);
   ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(42,710,456,1);
-  if(style!=='routes'){ctx.fillStyle=muted;ctx.font='700 10px Arial,sans-serif';ctx.letterSpacing='1.5px';ctx.fillText('TOTALE AFSTAND',42,745);ctx.letterSpacing='0px';ctx.fillStyle=orange;ctx.font='900 64px Arial,sans-serif';ctx.fillText(km.toFixed(1).replace('.',',')+' KM',39,808)}
+  if(style!=='routes'){ctx.fillStyle=muted;ctx.font='700 10px Arial,sans-serif';ctx.fillText('TOTALE AFSTAND',42,745);ctx.fillStyle=orange;ctx.font='900 64px Arial,sans-serif';ctx.fillText(km.toFixed(1).replace('.',',')+' KM',39,808)}
   if(style!=='stats'){metric('BEWEEGTIJD',movingLabel,42,852,205);metric('HOOGTEMETERS',elevLabel,278,852,220);ctx.fillStyle=muted;ctx.font='11px Arial,sans-serif';ctx.fillText('GEM. TEMPO  '+avgPace+'     LANGSTE RUN  '+longest.toFixed(1).replace('.',',')+' KM',42,922)}
   else{ctx.fillStyle=muted;ctx.font='11px Arial,sans-serif';ctx.fillText('GEM. TEMPO  '+avgPace+'     LANGSTE RUN  '+longest.toFixed(1).replace('.',',')+' KM',42,875)}
  }
