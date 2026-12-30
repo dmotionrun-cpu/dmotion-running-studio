@@ -351,6 +351,10 @@ window.dmotionApplyReelData=function(items,source='Strava'){
 <script>
 (()=>{
 const $r=id=>document.getElementById(id);let recapRuns=[],recapRoutes=[],recapSelected=[],recapAnim=0,recapFrame=0;
+// Early delegated controls: remain active even if a later recap initializer fails.
+document.addEventListener('click',e=>{const b=e.target.closest('#recapBuild,#recapAnimate');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const status=$r('recapStatus');try{if(b.id==='recapBuild'){if(!recapRuns.length)throw new Error('Geen activiteiten in de recap-module. Controleer Strava-status en synchronisatie.');cancelAnimationFrame(recapAnim);buildRecap();if(status)status.textContent='Recap opnieuw berekend: '+recapSelected.length+' trainingen.'}else{if(!recapSelected.length)throw new Error('Geen trainingen geselecteerd. Bereken eerst de recap.');animateRecap()}}catch(err){if(status)status.textContent='D.Motion-fout: '+(err&&err.message?err.message:String(err));console.error('D.Motion delegated recap control',err)}},true);
+window.addEventListener('error',e=>{const status=$r('recapStatus');if(status)status.textContent='Recap-module fout: '+(e.message||'onbekende JavaScript-fout');});
+window.addEventListener('unhandledrejection',e=>{const status=$r('recapStatus');if(status)status.textContent='Recap-module fout: '+(e.reason&&e.reason.message?e.reason.message:String(e.reason));});
 function dmColor(id,fallback){const el=document.getElementById(id);if(el&&el.value&&el.value!=='auto')return el.value;const brand=document.getElementById('brandColor');return brand&&brand.value?brand.value:(fallback||'#FF7900')}
 
 const months={jan:0,januari:0,feb:1,februari:1,mrt:2,maart:2,apr:3,april:3,mei:4,jun:5,juni:5,jul:6,juli:6,aug:7,augustus:7,sep:8,september:8,okt:9,oktober:9,nov:10,november:10,dec:11,december:11};
