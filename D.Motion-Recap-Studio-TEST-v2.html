@@ -288,6 +288,7 @@ function drawProgressBar(c,p){
 }
 function drawMotionFrame(t,canvas=$('motionCanvas')){
  let c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=W/540,type=$('packType').value,dur=activeMotionDuration(),p=dur===0?1:Math.max(0,Math.min(1,t/dur)),mode=$('motionMode').value,effect=$('motionEffect')?.value||'line';
+ const brand=dmColor('brandColor',O),brandRgb=brand.replace('#','').match(/.{2}/g)?.slice(0,3).map(v=>parseInt(v,16)).join(',')||'255,121,0';
  c.clearRect(0,0,W,H);c.save();c.scale(scale,scale);c.fillStyle=type==='progress'?'#00ff00':'#050505';c.fillRect(0,0,540,960);
  if(type==='progress'){drawProgressBar(c,p);c.restore();return;}
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),lineP=ease(mode==='minimal'?p/.42:p/.22),titleP=ease(mode==='minimal'?(p-.25)/.42:(p-.12)/.28),subP=ease((p-(mode==='minimal'?.58:.34))/(mode==='minimal'?.25:.2));
