@@ -380,7 +380,7 @@ draw(0);
 </script>
 <script>
 (()=>{
-const $r=id=>document.getElementById(id);let recapRuns=[],recapRoutes=[],recapSelected=[],recapAnim=0,recapFrame=0;
+const $r=id=>document.getElementById(id);const signatureAccentColor=()=>{const chosen=$r('signatureAccent')?.value;if(chosen&&chosen!=='auto')return chosen;return $r('brandColor')?.value||'#FF7900'};let recapRuns=[],recapRoutes=[],recapSelected=[],recapAnim=0,recapFrame=0;
 // Early delegated controls: remain active even if a later recap initializer fails.
 document.addEventListener('click',e=>{const b=e.target.closest('#recapBuild,#recapAnimate,#recapExport');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const status=$r('recapStatus');try{if(b.id==='recapBuild'){if(!recapRuns.length)throw new Error('Geen activiteiten in de recap-module. Controleer Strava-status en synchronisatie.');cancelAnimationFrame(recapAnim);buildRecap();if(status)status.textContent='Recap opnieuw berekend: '+recapSelected.length+' trainingen.'}else if(b.id==='recapAnimate'){if(!recapSelected.length)throw new Error('Geen trainingen geselecteerd. Bereken eerst de recap.');animateRecap()}else{if(!recapSelected.length)throw new Error('Bereken eerst een recap met trainingen.');if(status)status.textContent='Export gestart…';Promise.resolve(exportRecap()).catch(err=>{if(status)status.textContent='Exportfout: '+(err.message||err);console.error('D.Motion export failed',err)})}}catch(err){if(status)status.textContent='Actiefout: '+(err&&err.message?err.message:String(err));console.error('D.Motion delegated recap control',err)}},true);
 window.addEventListener('error',e=>{const status=$r('recapStatus');if(status)status.textContent='Recap-module fout: '+(e.message||'onbekende JavaScript-fout');});
@@ -419,7 +419,7 @@ function refreshSignaturePicker(){
 }
 function drawRunSignature(){
  const c=$r('signatureCanvas');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,activity=recapRuns.find(a=>String(a.id)===$r('signatureActivity').value);
- const accent=dmColor('signatureAccent','auto'),bg=$r('signatureBackground').value==='charcoal'?'#101214':'#000000',white='#F7F7F5',muted='#A7A7A7';
+ const accent=signatureAccentColor(),bg=$r('signatureBackground').value==='charcoal'?'#101214':'#000000',white='#F7F7F5',muted='#A7A7A7';
  ctx.clearRect(0,0,W,H);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  if(!activity){ctx.fillStyle=muted;ctx.textAlign='center';ctx.font='600 34px Arial';ctx.fillText('Koppel Strava om je runs te laden',W/2,H/2);return}
  const route=recapRoutes.find(r=>String(r.id)===String(activity.id)),pts=route?.pts||[];
