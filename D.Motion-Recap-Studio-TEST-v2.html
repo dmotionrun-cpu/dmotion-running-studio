@@ -466,7 +466,7 @@ function drawRecap(progress=1){
   if(style!=='routes'){ctx.fillStyle=orange;ctx.font='900 57px Arial,sans-serif';ctx.fillText(km.toFixed(1).replace('.',',')+' KM',39,738)}
   if(style!=='stats'){
    metric('BEWEEGTIJD',movingLabel,42,805,210,'card');metric('HOOGTEMETERS',elevLabel,278,805,220,'card');
-   metric('GEM. TEMPO',avgPace,42,896,210,'card');metric('LANGSTE RUN',longest.toFixed(1).replace('.',',')+' km',278,896,220,'card');
+   metric('GEM. TEMPO',avgPace,42,880,210,'card');metric('LANGSTE RUN',longest.toFixed(1).replace('.',',')+' km',278,880,220,'card');
   }else{metric('GEM. TEMPO',avgPace,42,830,210,'card');metric('LANGSTE RUN',longest.toFixed(1).replace('.',',')+' km',278,830,220,'card')}
  }else{
   // Editorial: the original oversized hero metric and restrained footer.
