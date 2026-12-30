@@ -396,7 +396,7 @@ function drawRecap(progress=1){
  const yearLabel=b.from.getFullYear()===b.to.getFullYear()?String(b.from.getFullYear()):b.from.getFullYear()+' — '+b.to.getFullYear();
  // Premium charcoal canvas with a restrained D.Motion orange glow.
  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#151719');bg.addColorStop(.58,'#090a0c');bg.addColorStop(1,'#050607');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- const glow=ctx.createRadialGradient(270,280,8,270,280,430);glow.addColorStop(0,glowColor+'1f');glow.addColorStop(1,'rgba(${brandRgb},0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ const glow=ctx.createRadialGradient(270,280,8,270,280,430);glow.addColorStop(0,glowColor+'1f');glow.addColorStop(1,`rgba(${brandRgb},0)`);ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
  // Brand appears once only.
  ctx.fillStyle=orange;ctx.fillRect(42,40,42,4);ctx.font='800 12px Arial,sans-serif';ctx.letterSpacing='2.4px';ctx.fillText('D.MOTION',42,67);ctx.letterSpacing='0px';
  // Large route field: every activity is normalized to the same center and scale.
