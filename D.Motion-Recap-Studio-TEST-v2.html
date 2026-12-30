@@ -414,7 +414,7 @@ function refreshSignaturePicker(){
  const sorted=[...recapRuns].sort((a,b)=>b.date-a.date);
  if(!sorted.length){sel.add(new Option('Nog geen hardloopactiviteiten geladen',''));$r('signatureRefresh').disabled=true;$r('signatureDownload').disabled=true;return}
  sorted.forEach(a=>{const d=a.date instanceof Date?a.date:new Date(a.date);const label=(Number.isFinite(+d)?d.toLocaleDateString('nl-NL',{day:'2-digit',month:'short',year:'numeric'}):'Datum onbekend')+' · '+a.name+' · '+a.km.toFixed(2).replace('.',',')+' km';sel.add(new Option(label,a.id))});
- sel.value=sorted.some(a=>a.id===previous)?previous:sorted[0].id;$r('signatureRefresh').disabled=false;$r('signatureDownload').disabled=false;drawRunSignature();
+ sel.value=sorted.some(a=>a.id===previous)?previous:sorted[0].id;$r('signatureRefresh').disabled=false;$r('signatureDownload').disabled=false;$r('signatureStatus').textContent=sorted.length+' hardloopactiviteiten beschikbaar · '+recapRoutes.filter(r=>sorted.some(a=>String(a.id)===String(r.id))).length+' GPS-routes gevonden.';drawRunSignature();
 }
 function drawRunSignature(){
  const c=$r('signatureCanvas');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,activity=recapRuns.find(a=>String(a.id)===$r('signatureActivity').value);
