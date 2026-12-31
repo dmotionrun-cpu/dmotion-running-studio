@@ -464,14 +464,23 @@ function exportRunSignaturePNG(){
   drawRunSignature();
   const activity=recapRuns.find(x=>String(x.id)===$r('signatureActivity').value);
   const filename='D-Motion-Run-Outro-'+(activity?.date instanceof Date?dateKey(activity.date):'run')+'.png';
-  // iOS Safari is unreliable with download="" on Blob URLs. Open the PNG data URL in the
-  // same user gesture so Safari displays the actual image and offers Save to Photos.
+  // iOS Safari/PWA blocks or mishandles about:blank image tabs. Show the PNG
+  // inside the current page instead, so users can long-press and save it to Photos.
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(isIOS){
    const dataUrl=canvas.toDataURL('image/png');
-   const tab=window.open('about:blank','_blank');
-   if(tab){tab.document.title=filename;tab.location.href=dataUrl;status.textContent='PNG geopend in een nieuw tabblad. Houd de afbeelding ingedrukt en kies Bewaar in Foto’s.'}
-   else{status.textContent='Safari heeft het nieuwe tabblad geblokkeerd. Sta pop-ups toe voor deze site en probeer opnieuw.'}
+   let viewer=document.getElementById('dmotionSignatureSaveViewer');
+   if(!viewer){
+    viewer=document.createElement('div');viewer.id='dmotionSignatureSaveViewer';
+    viewer.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#08090b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:Arial,sans-serif';
+    const close=document.createElement('button');close.type='button';close.textContent='✕  Sluiten';close.style.cssText='align-self:flex-end;background:#25272b;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:16px;margin-bottom:12px';
+    close.addEventListener('click',()=>viewer.remove());
+    const hint=document.createElement('div');hint.textContent='Houd de afbeelding ingedrukt en kies ‘Bewaar in Foto’s’.';hint.style.cssText='font-size:15px;text-align:center;margin:0 0 14px;line-height:1.4';
+    const img=document.createElement('img');img.id='dmotionSignatureSaveImage';img.alt='D.Motion Run Signature';img.style.cssText='display:block;max-width:100%;max-height:calc(100% - 90px);object-fit:contain;touch-action:pan-y;-webkit-touch-callout:default;user-select:auto';
+    viewer.append(close,hint,img);document.body.appendChild(viewer);
+   }
+   document.getElementById('dmotionSignatureSaveImage').src=dataUrl;
+   status.textContent='PNG staat klaar. Houd de afbeelding ingedrukt en kies Bewaar in Foto’s.';
    return;
   }
   canvas.toBlob(blob=>{
